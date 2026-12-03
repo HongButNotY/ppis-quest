@@ -15,9 +15,16 @@ An MCQ study game for the PPIS (ITS67204) midterm, covering 8 chapters and 324 q
 ## Settings (every mode)
 
 - **Difficulty:** Easy (easier questions, 3 options, 0.8× points) · Normal (all questions) · Hard (tougher scenario questions, 1.25× points).
-- **Timer:** Off, 10–60 s presets, or a custom 5–120 s per question.
+- **Timer:** ∞ Infinite (no clock), 10–60 s presets, or a custom 5–120 s per question.
+- **Marathon lives:** 1, 3, 5, or ∞ endless (press "Finish run" whenever you like).
 - **Power-ups** (battle and marathon): 50/50, 2× points, Time freeze, Shield (a wrong answer costs no life and keeps your streak), and Second chance (try again after a wrong pick, for half points). You start with one and earn another every 3 answers in a row, holding up to 3.
 - **Exam weighting:** when both IP and other chapters are selected, about 70% of questions are IP.
+
+## Study tools
+
+- **Missed questions:** every question you get wrong, in any mode, is saved on your device. Open "Missed questions" on the map to drill them: a correct answer clears one, and mastering it in study clears it too. "See all" lists them with answers.
+- **Previous / next question:** during any game, "← Previous question" opens the questions you've already answered, showing your pick, the right answer and the explanation. Page with the buttons or ← / → keys; "Back to current question" (or Esc) returns you. The timer keeps running while you look.
+- **Volume:** the Volume button has separate Music and Sound FX sliders, saved between visits.
 
 ## Playing with friends (up to 30)
 
@@ -26,6 +33,12 @@ An MCQ study game for the PPIS (ITS67204) midterm, covering 8 chapters and 324 q
 3. The host taps **Start**. After a game, the host can **Play again** or **Change settings** without closing the room.
 
 Players connect directly to the host's browser (WebRTC), using the free PeerJS service only to find each other. Keep the host's page open, or the room ends. If a network blocks connections, use a **Challenge code** from the battle setup instead: everyone plays the same questions and compares scores.
+
+**Spectate:** once you finish, the waiting screen shows a Spectate panel. Pick a friend to see their current question and whether their pick was right, live.
+
+## Finale
+
+When a battle or marathon room ends, everyone gets a full-screen finale, randomised every time. The winner gets a mix of confetti, fireworks, sunbursts, coin rain, a starfield or a crown, plus an IP-pun title and a random fanfare. Losers' names get thrown into a dustbin or stamped FAILED, REJECTED, DENIED or VOID, while their screen goes grey under rain clouds, cracks or falling L's, with a roast and a sad trombone. Second place gets a "so close" version, and study rooms end with a team celebration. **Replay finale** on the results screen plays it again with new random choices.
 
 ## Music
 
@@ -36,3 +49,6 @@ Each situation has its own 8-bit track: home map, study, lobby, battle, marathon
 Upload a new `index.html` to this repo, and GitHub Pages redeploys in about a minute.
 
 Questions are written from the PPIS tutorials and lecture slides. Check against your lecturer's slides if anything differs.
+
+---
+Made by Weng Hong (Chua Weng Hong).

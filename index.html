@@ -758,29 +758,66 @@ const missList=()=>{const ids=Object.keys(S.miss).filter(q=>Q[q]);$("#app").inne
 
 /* ---------- ROOMS (PeerJS star: the host relays a live board) ---------- */
 let D=null;const MAXP=30;const local=location.hash==="#localtest";
+/* ---------- RELAY (MQTT over WebSocket, used when a direct link fails) ---------- */
+const BROKERS=(()=>{try{const o=localStorage.getItem("pq-brokers");if(o)return JSON.parse(o)}catch(e){}return[{u:"wss://public.cloud.shiftr.io",user:"public",pass:"public"},{u:"wss://broker.emqx.io:8084/mqtt"},{u:"wss://broker.hivemq.com:8884/mqtt"},{u:"wss://test.mosquitto.org:8081/mqtt"}]})();
+const MQ=(b,onmsg,onup,ondown)=>{const enc=new TextEncoder(),dec=new TextDecoder();let ws,alive=false,pid=1,ka=null,buf=new Uint8Array(0),closed=false;
+  const str=s=>{const x=enc.encode(s);return[x.length>>8,x.length&255,...x]};const len=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o};
+  const pkt=(h,body)=>{const a=new Uint8Array(1+len(body.length).length+body.length);const L=len(body.length);a[0]=h;a.set(L,1);a.set(body,1+L.length);return a};
+  const send=p=>{try{if(ws&&ws.readyState===1)ws.send(p)}catch(e){}};
+  const down=()=>{if(closed)return;closed=true;alive=false;clearInterval(ka);ondown&&ondown()};
+  try{ws=new WebSocket(b.u,"mqtt")}catch(e){setTimeout(down,0);return{alive:false,sub(){},pub(){},close(){}}}
+  ws.binaryType="arraybuffer";
+  ws.onopen=()=>{const cid="pq"+Math.random().toString(36).slice(2,12);send(pkt(0x10,[...str("MQTT"),4,0x02|(b.user?0x80:0)|(b.pass?0x40:0),0,60,...str(cid),...(b.user?str(b.user):[]),...(b.pass?str(b.pass):[])]))};
+  ws.onmessage=e=>{const d=new Uint8Array(e.data);const nb=new Uint8Array(buf.length+d.length);nb.set(buf);nb.set(d,buf.length);buf=nb;
+    for(;;){if(buf.length<2)return;let mul=1,n=0,i=1,c;do{if(i>=buf.length)return;c=buf[i++];n+=(c&127)*mul;mul*=128}while(c&128);if(buf.length<i+n)return;
+      const h=buf[0],body=buf.slice(i,i+n);buf=buf.slice(i+n);const type=h>>4;
+      if(type===2){if(body[1]===0){alive=true;ka=setInterval(()=>send(new Uint8Array([0xC0,0])),25000);onup&&onup(api)}else{try{ws.close()}catch(e){}}}
+      else if(type===3){const tl=body[0]<<8|body[1];const off=2+tl+(((h>>1)&3)?2:0);try{onmsg&&onmsg(dec.decode(body.slice(2,2+tl)),JSON.parse(dec.decode(body.slice(off))),api)}catch(e){}}}};
+  ws.onclose=down;ws.onerror=()=>{try{ws.close()}catch(e){}down()};
+  const api={b,get alive(){return alive},sub(topic){send(pkt(0x82,[pid>>8&255,pid&255,...str(topic),0]));pid=pid%65000+1},
+    pub(topic,obj){send(pkt(0x30,[...str(topic),...enc.encode(JSON.stringify(obj))]))},close(){try{send(new Uint8Array([0xE0,0]));ws.close()}catch(e){}down()}};return api};
+const RT=code=>"ppisquest/v2/"+code;
+const relayOnly=location.hash==="#relaytest";
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
 const rid=()=>Math.random().toString(36).slice(2,10);
-const leaveRoom=()=>{if(D){try{if(D.mode==="guest")tx("host",{t:"leave"});D.conns&&D.conns.forEach(c=>c.close());D.conn&&D.conn.close();D.peer&&D.peer.destroy();D.bc&&D.bc.close()}catch(e){}D=null}};
+const leaveRoom=()=>{if(D){try{if(D.mode==="guest")tx("host",{t:"leave"});D.conns&&D.conns.forEach(c=>c.close());D.conn&&D.conn.close();D.peer&&D.peer.destroy();D.bc&&D.bc.close();(D.rls||[]).forEach(c=>c.close());D.rl&&D.rl.close();clearInterval(D.hb)}catch(e){}D=null}};
 const tx=(to,m)=>{if(!D)return;try{if(D.bc){D.bc.postMessage({...m,from:D.me,to});return}
-  if(D.mode==="host"){if(to==="all")D.conns.forEach(c=>{if(c.open)c.send(m)});else{const c=D.conns.get(to);if(c&&c.open)c.send(m)}}else if(D.conn&&D.conn.open)D.conn.send(m)}catch(e){}};
+  const rpub=(id)=>{const c=D.rg&&D.rg.get(id);if(c&&c.alive)c.pub(RT(D.code)+"/g/"+id,m)};
+  if(D.mode==="host"){if(to==="all"){D.conns.forEach(c=>{if(c.open)c.send(m)});D.rg&&D.rg.forEach((c,id)=>rpub(id))}else{const c=D.conns.get(to);if(c&&c.open)c.send(m);else rpub(to)}}
+  else if(D.conn&&D.conn.open)D.conn.send(m);else if(D.rl&&D.rl.alive)D.rl.pub(RT(D.code)+"/h",{f:D.me,m})}catch(e){}};
 const setStatus=h=>{const s=$("#dstatus");if(s)s.innerHTML=`<div class="status">${h}</div>`};
 const failMsg=msg=>setStatus(`Couldn't connect: ${esc(msg)}. Check the code, or use a challenge code.`);
 const zero=name=>({name,i:0,a:0,pts:0,c:0,lives:0,out:false,done:false,m:0,t:0,left:false});
 const hostRoom=()=>{readSet();const name=S.name||"Host";const cfg=cfgFrom(SET);if(!cfg.chs.length)return setStatus("Pick at least one chapter.");leaveRoom();const code=newCode();
   D={mode:"host",code,me:"host",name,cfg,players:new Map([["host",zero(name)]]),conns:new Map(),started:false,final:false,board:[]};
   if(local){D.bc=new BroadcastChannel("ppisq-"+code);D.bc.onmessage=e=>{const m=e.data;if(m.to==="host"&&m.from!=="host")hostHandle(m.from,m)};return renderLobby()}
-  setStatus("Opening a room…");let opened=false;const timer=setTimeout(()=>{if(!opened)failMsg("no response from the connection service")},12000);
-  try{const peer=new Peer("ppisquest-"+code);D.peer=peer;peer.on("open",()=>{opened=true;clearTimeout(timer);renderLobby()});
-    peer.on("error",e=>{clearTimeout(timer);if(!opened)failMsg(e.type==="unavailable-id"?"room code clash, try again":e.type||"network error")});
+  setStatus("Opening a room…");let opened=false,peerFail=false;const me=D;const up=()=>{if(D!==me||opened)return;opened=true;clearTimeout(timer);renderLobby()};
+  const timer=setTimeout(()=>{if(!opened)failMsg("no response from the connection services")},12000);
+  D.rg=new Map();D.seen=new Map();D.rls=BROKERS.map(b=>MQ(b,(topic,p,cl)=>{if(D!==me||!p||!p.f||!p.m)return;if(!D.rg.has(p.f)||!D.rg.get(p.f).alive)D.rg.set(p.f,cl);D.seen.set(p.f,Date.now());if(p.m.t!=="ping")hostHandle(p.f,p.m)},cl=>{if(D!==me)return;cl.sub(RT(code)+"/h");up()},null));
+  D.hb=setInterval(()=>{if(D!==me)return clearInterval(me.hb);D.rg.forEach((c,id)=>{if(Date.now()-(D.seen.get(id)||0)>30000){D.rg.delete(id);hostHandle(id,{t:"leave"})}else if(c.alive)c.pub(RT(code)+"/g/"+id,{t:"ping"})})},8000);
+  if(relayOnly)return;
+  try{const peer=new Peer("ppisquest-"+code);D.peer=peer;peer.on("open",up);
+    peer.on("error",e=>{if(e.type==="unavailable-id"&&!opened){clearTimeout(timer);failMsg("room code clash, try again")}});
     peer.on("connection",conn=>{const add=()=>{if(D&&!D.conns.has(conn.peer))D.conns.set(conn.peer,conn)};conn.on("open",add);conn.on("data",m=>{add();hostHandle(conn.peer,m)});conn.on("close",()=>{if(D){D.conns.delete(conn.peer);hostHandle(conn.peer,{t:"leave"})}})})}
-  catch(e){clearTimeout(timer);failMsg("rooms aren't available in this view")}};
+  catch(e){}};
 const joinRoom=()=>{const code=($("#jcode").value||"").trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return setStatus("Enter the 5-letter room code.");const nm=($("#jname").value||"").trim().slice(0,16);if(nm){S.name=nm;save()}const name=S.name||"Player";leaveRoom();
   D={mode:"guest",code,me:rid(),name,board:[],lobby:[],cfg:null,started:false,final:false};
   if(local){D.bc=new BroadcastChannel("ppisq-"+code);D.bc.onmessage=e=>{const m=e.data;if(m.from==="host"&&(m.to==="all"||m.to===D.me))guestHandle(m)};setStatus("Joining…");setTimeout(()=>tx("host",{t:"join",name}),60);return}
-  setStatus("Connecting…");let opened=false;const timer=setTimeout(()=>{if(!opened)failMsg("no response")},12000);
-  try{const peer=new Peer();D.peer=peer;peer.on("error",e=>{clearTimeout(timer);if(!opened)failMsg(e.type==="peer-unavailable"?"no room with that code":e.type||"network error")});
-    peer.on("open",()=>{const conn=peer.connect("ppisquest-"+code,{reliable:true});D.conn=conn;conn.on("open",()=>{opened=true;clearTimeout(timer);tx("host",{t:"join",name})});conn.on("data",guestHandle);conn.on("close",()=>{if(D&&D.mode==="guest")hostGone()})})}
-  catch(e){clearTimeout(timer);failMsg("rooms aren't available in this view")}};
+  setStatus("Connecting…");const me=D;let opened=false,relaying=false,noRoom=false;
+  const relay=why=>{if(D!==me||opened||relaying)return;relaying=true;try{D.conn&&D.conn.close();D.peer&&D.peer.destroy()}catch(e){}D.conn=null;D.peer=null;D.me=D.me.startsWith("r")?D.me:"r"+rid();
+    setStatus("Direct link blocked on this network. Trying the relay…");let got=false,left=BROKERS.length;
+    const fail=()=>{if(D===me&&!opened)failMsg(noRoom?"no room with that code":"no room found with that code")};
+    const t2=setTimeout(fail,10000);
+    D.rls=BROKERS.map(b=>MQ(b,(topic,m,cl)=>{if(D!==me)return;if(!got){got=true;opened=true;clearTimeout(t2);D.rl=cl;D.rls.forEach(o=>{if(o!==cl)o.close()});D.rls=[cl];
+      D.via="relay";D.hb=setInterval(()=>{if(D!==me)return clearInterval(me.hb);if(D.rl.alive)D.rl.pub(RT(code)+"/h",{f:D.me,m:{t:"ping"}});if(Date.now()-D.lastHost>30000&&!D.gone)hostGone()},8000)}if(cl!==D.rl)return;D.lastHost=Date.now();
+      if(m.t!=="ping")guestHandle(m)},
+      cl=>{if(D!==me||opened)return;cl.sub(RT(code)+"/g/"+D.me);setTimeout(()=>{if(D===me&&!opened)cl.pub(RT(code)+"/h",{f:D.me,m:{t:"join",name}})},300)},
+      ()=>{if(--left<=0&&!opened){clearTimeout(t2);fail()}}))};
+  if(relayOnly)return relay();
+  const timer=setTimeout(()=>relay("slow"),7000);
+  try{const peer=new Peer();D.peer=peer;peer.on("error",e=>{if(D!==me||opened)return;clearTimeout(timer);if(e.type==="peer-unavailable")noRoom=true;relay(e.type)});
+    peer.on("open",id=>{if(D!==me||relaying)return;D.me=id;const conn=peer.connect("ppisquest-"+code,{reliable:true});D.conn=conn;conn.on("open",()=>{if(D!==me||relaying)return;opened=true;D.via="direct";clearTimeout(timer);tx("host",{t:"join",name})});conn.on("data",guestHandle);conn.on("close",()=>{if(D===me&&D.via==="direct")hostGone()})})}
+  catch(e){clearTimeout(timer);relay("no peer")}};
 const sortBoard=(list,mode)=>list.sort(mode==="study"?(a,b)=>(b.t?b.m/b.t:0)-(a.t?a.m/a.t:0)||b.c-a.c||a.name.localeCompare(b.name):(a,b)=>b.pts-a.pts||b.c-a.c||a.name.localeCompare(b.name));
 const boardList=()=>sortBoard([...D.players].map(([id,p])=>({id,...p})),D.cfg.mode);
 const pushLobby=()=>{const p=[...D.players].map(([id,v])=>({id,name:v.name}));tx("all",{t:"lobby",p,cfg:D.cfg});if(!D.started)renderLobby()};
@@ -814,7 +851,7 @@ const renderLobby=()=>{if(!D)return;SND.play("lobby");const host=D.mode==="host"
   <h3 style="font-size:22px;margin:20px 0 6px">Players (${list.length}/${MAXP})</h3>
   <div class="chips">${list.map(p=>`<span class="chip pl ${p.id===D.me?"me":""}">${esc(p.name)}${p.id==="host"?" · host":""}${p.id===D.me?" (you)":""}</span>`).join("")}</div>
   <div id="dstatus"></div>
-  <div class="row">${host?`<button class="go" data-a="start">Start</button><span class="note">${list.length<2?"Waiting for friends to join…":"Start when everyone is in."}</span>`:`<span class="status" style="margin:0">Waiting for the host to start…</span>`}</div></div></div>`};
+  <div class="row">${host?`<button class="go" data-a="start">Start</button><span class="note">${list.length<2?"Waiting for friends to join…":"Start when everyone is in."}</span>`:`<span class="status" style="margin:0">Waiting for the host to start…</span>`}</div>${!host&&D.via?`<p class="note" style="margin:12px 0 0">${D.via==="relay"?"Connected through the relay: your network blocks direct links, so messages take a detour. Everything works the same.":"Connected directly to the host."}</p>`:""}${host&&D.rg&&D.rg.size?`<p class="note" style="margin:12px 0 0">${D.rg.size} ${D.rg.size===1?"player is":"players are"} connected through the relay.</p>`:""}</div></div>`};
 const rowsHTML=(list,full)=>{const mode=D.cfg?D.cfg.mode:"battle";const n=mode==="battle"?D.cfg.n:1;let rows=list.map((p,k)=>({...p,rank:k+1}));
   if(!full&&rows.length>6){const mi=rows.findIndex(p=>p.id===D.me);const top=rows.slice(0,5);rows=mi>=5?[...top,rows[mi]]:rows.slice(0,6)}
   return rows.map(p=>{const right=mode==="study"?`${p.m}/${p.t||"?"}`:mode==="marathon"?`${p.out?"out":"♥".repeat(Math.max(0,p.lives))} · ${p.pts}`:`${p.pts}`;
@@ -861,6 +898,7 @@ const playCode=(code,target)=>{const d=decCode(code);if(!d)return setStatus("Tha
 
 /* ---------- EVENTS ---------- */
 document.addEventListener("pointerdown",()=>SND.unlock(),{capture:true});
+addEventListener("pagehide",()=>{if(D&&D.mode==="guest")tx("host",{t:"leave"})});
 document.addEventListener("input",e=>{if(e.target.id==="vMusic"){S.mv=+e.target.value;SND.unlock();SND.applyVol();save()}else if(e.target.id==="vSfx"){S.fv=+e.target.value;SND.unlock();SND.applyVol();SND.fxPlay("right");save()}});document.addEventListener("keydown",()=>SND.unlock(),{capture:true});
 document.addEventListener("click",e=>{
   const nd=e.target.closest(".node");if(nd){SND.fxPlay("click");return showChapter(nd.dataset.ch)}

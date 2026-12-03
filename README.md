@@ -32,7 +32,7 @@ An MCQ study game for the PPIS (ITS67204) midterm, covering 8 chapters and 324 q
 2. Friends enter the code on the home screen (or open the link) and tap **Join**.
 3. The host taps **Start**. After a game, the host can **Play again** or **Change settings** without closing the room.
 
-Players connect directly to the host's browser (WebRTC), using the free PeerJS service only to find each other. Keep the host's page open, or the room ends. If a network blocks connections, use a **Challenge code** from the battle setup instead: everyone plays the same questions and compares scores.
+Players first try to connect directly to the host's browser (WebRTC, found through the free PeerJS service). If a friend's network blocks direct links (common on campus Wi-Fi and mobile data), the game switches to a relay after a few seconds by itself: messages go through free public MQTT servers instead (shiftr.io, EMQX, HiveMQ, Mosquitto). The lobby tells each player which path they're on, and a room can mix both. Keep the host's page open, or the room ends. The relay servers are public, so use a nickname rather than anything personal. If nothing connects at all, use a **Challenge code** from the battle setup instead: everyone plays the same questions and compares scores.
 
 **Spectate:** once you finish, the waiting screen shows a Spectate panel. Pick a friend to see their current question and whether their pick was right, live.
 

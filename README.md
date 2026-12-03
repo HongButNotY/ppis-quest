@@ -24,6 +24,21 @@ An MCQ study game for the PPIS (ITS67204) midterm, covering 8 chapters and 324 q
 
 A live, last-one-standing mode. Everyone gets the same question at the same moment and has **one try**. A wrong answer is crossed out for everyone (with your name on it), which makes it easier for the rest. The **first correct answer throws a bomb**: every other player loses a heart. If nobody gets it before the timer runs out, the answer is shown and the next question drops. Pick chapters, difficulty, hearts (3, 5 or 7) and the timer like any other mode.
 
+The arena is 3D: you stand at the front, everyone else faces you around the arena floor (two players face off, three make a triangle, four a diamond), and the question sits in the middle.
+
+**Special rounds** (announced with a banner and a coloured arena):
+
+| Round | What happens |
+|---|---|
+| Golden question | First right answer heals 1 heart |
+| Showdown | Everyone answers, nobody can steal it; answers stay hidden until all are in. Wrong or no answer loses a heart |
+| Mega bomb | First right answer hits everyone else for 2 hearts |
+| Shield round | First right answer bombs everyone and gets a shield that blocks the next hit |
+| Heart steal | First right answer takes a heart from whoever has the most |
+| Revive round | First right answer earns a **revive token** (only appears once someone is out) |
+
+**Revive token:** when anyone is knocked out, a token holder can choose to bring them back with 1 heart, or themselves if they were knocked out. It's optional: you're asked "Yes, revive / No, keep it", and **Not now** hides the prompt. If only one player is left standing while someone still holds a token, there's a 7-second last chance before the battle ends.
+
 ## Switching modes without leaving the room
 
 After each game the host sees **Next game**: tap Study, Battle, Battlefield or Marathon to start it straight away with everyone still in the room. The room lobby also has quick mode and chapter buttons (All, IP only, Other, or single chapters), and **More settings** for everything else.

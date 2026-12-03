@@ -26,7 +26,7 @@ A live, last-one-standing mode. Everyone gets the same question at the same mome
 
 ## Switching modes without leaving the room
 
-After each game the host sees **Next game**: tap Study, Battle, Marathon or Battlefield to start it straight away with everyone still in the room. The room lobby also has quick mode and chapter buttons (All, IP only, Other, or single chapters), and **More settings** for everything else.
+After each game the host sees **Next game**: tap Study, Battle, Battlefield or Marathon to start it straight away with everyone still in the room. The room lobby also has quick mode and chapter buttons (All, IP only, Other, or single chapters), and **More settings** for everything else.
 
 ## Battle skills (rooms)
 

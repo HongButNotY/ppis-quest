@@ -20,6 +20,29 @@ An MCQ study game for the PPIS (ITS67204) midterm, covering 8 chapters and 324 q
 - **Power-ups** (battle and marathon): 50/50, 2× points, Time freeze, Shield (a wrong answer costs no life and keeps your streak), and Second chance (try again after a wrong pick, for half points). You start with one and earn another every 3 answers in a row, holding up to 3.
 - **Exam weighting:** when both IP and other chapters are selected, about 70% of questions are IP.
 
+## Battlefield (rooms)
+
+A live, last-one-standing mode. Everyone gets the same question at the same moment and has **one try**. A wrong answer is crossed out for everyone (with your name on it), which makes it easier for the rest. The **first correct answer throws a bomb**: every other player loses a heart. If nobody gets it before the timer runs out, the answer is shown and the next question drops. Pick chapters, difficulty, hearts (3, 5 or 7) and the timer like any other mode.
+
+## Switching modes without leaving the room
+
+After each game the host sees **Next game**: tap Study, Battle, Marathon or Battlefield to start it straight away with everyone still in the room. The room lobby also has quick mode and chapter buttons (All, IP only, Other, or single chapters), and **More settings** for everything else.
+
+## Battle skills (rooms)
+
+In battle and marathon rooms with power-ups on, half of the power-ups you earn are attacks you fire at a friend. Tap one, pick who to hit, and it lands on their current question (or their next one if they've already answered). Each has its own icon and effect.
+
+| Skill | What it does to your friend |
+|---|---|
+| Time squeeze | Halves their remaining time. With no timer, they get 8 seconds |
+| Fog | Blurs their answers for 4 seconds |
+| Mirror | Shows their question and answers back-to-front |
+| Stun | Locks their answers for 3 seconds |
+| Shuffle | Their answers keep swapping places |
+| Point drain | Steals half the points from their next correct answer |
+
+**Reflect** is the defence: hold it and it bounces the next attack straight back to the sender. Every attack shows up in the **Battle log** under the leaderboard.
+
 ## Study tools
 
 - **Missed questions:** every question you get wrong, in any mode, is saved on your device. Open "Missed questions" on the map to drill them: a correct answer clears one, and mastering it in study clears it too. "See all" lists them with answers.
@@ -41,6 +64,9 @@ Players first try to connect directly to the host's browser (WebRTC, found throu
 When a battle or marathon room ends, everyone gets a full-screen finale, randomised every time. The winner gets a mix of confetti, fireworks, sunbursts, coin rain, a starfield or a crown, plus an IP-pun title and a random fanfare. Losers' names get thrown into a dustbin or stamped FAILED, REJECTED, DENIED or VOID, while their screen goes grey under rain clouds, cracks or falling L's, with a roast and a sad trombone. Second place gets a "so close" version, and study rooms end with a team celebration. **Replay finale** on the results screen plays it again with new random choices.
 
 ## Music
+
+There are 18 chiptune tracks: 2–3 for each situation (home, study, lobby, battle, marathon, last life, results). A new one is picked each time, and the Volume panel shows the song name with a **Next song** button.
+
 
 Each situation has its own 8-bit track: home map, study, lobby, battle, marathon, and a tense one on your last marathon life. Battle music builds as the game goes on: it starts with drums and bass, then adds the melody, arpeggios and double-time drums, speeds up, and shifts key for the last 3 questions. Marathon music steps up every 5 questions. There are victory and game-over jingles too. Music starts after your first tap; use the **Music** and **Sound FX** buttons to turn them on or off.
 

@@ -39,9 +39,23 @@ The arena is 3D: you stand at the front, everyone else faces you around the aren
 
 **Revive token:** when anyone is knocked out, a token holder can choose to bring them back with 1 heart, or themselves if they were knocked out. It's optional: you're asked "Yes, revive / No, keep it", and **Not now** hides the prompt. If only one player is left standing while someone still holds a token, there's a 7-second last chance before the battle ends.
 
+## Hot Seat (rooms)
+
+Players take turns in the hot seat, standing around the same 3D arena (the player in the seat glows). Everyone sees the question, but only the player in the seat can answer. Wrong or out of time: **−1 heart**. Last one standing wins. Everyone starts with 2 skills and earns another for every right answer (up to 3).
+
+| Skill | When | What it does |
+|---|---|---|
+| 50/50 | Your turn | Removes two wrong answers |
+| Time freeze | Your turn | Stops your timer |
+| Shield | Your turn | A wrong answer this turn costs no heart |
+| Second chance | Your turn | Pick again after a wrong answer |
+| Pass | Your turn | Throws the question to the next player; they must answer it |
+| Time squeeze, Fog, Stun, Shuffle, Mirror | Someone else's turn | Attack whoever is in the hot seat |
+| Reflect | Works by itself | Bounces the next attack back: it hits the attacker on their next turn |
+
 ## Switching modes without leaving the room
 
-After each game the host sees **Next game**: tap Study, Battle, Battlefield or Marathon to start it straight away with everyone still in the room. The room lobby also has quick mode and chapter buttons (All, IP only, Other, or single chapters), and **More settings** for everything else.
+After each game the host sees **Next game**: tap Study, Battle, Battlefield, Hot Seat or Marathon to start it straight away with everyone still in the room. The room lobby also has quick mode and chapter buttons (All, IP only, Other, or single chapters), and **More settings** for everything else.
 
 ## Battle skills (rooms)
 

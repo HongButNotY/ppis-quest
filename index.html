@@ -43,6 +43,10 @@ header.hud{background:var(--cobalt);color:#fff;padding:12px 0 14px}
 .act b{font-family:var(--disp);font-weight:400;font-size:21px}.act span{color:var(--mute);font-size:14px}
 .act.study{background:var(--mint);color:#fff;border-color:#121640;box-shadow:0 4px 0 #121640}.act.study span{color:#e9fff4}
 .act.battle{background:var(--gold);color:#121640;border-color:#121640;box-shadow:0 4px 0 #121640}.act.battle span{color:#3a3a20}
+.act.hotseat{background:linear-gradient(135deg,#ff8a1a,#ff3d6e);color:#fff;border-color:#121640;box-shadow:0 4px 0 #121640}.act.hotseat span{color:#fff1e6}.act.hotseat b .ic{color:#ffe27a}
+.kband.k-seat{background:linear-gradient(90deg,#ffe0c2,#ffd0de);color:#8a2b00}.stage.k-seat .floor{box-shadow:0 0 0 8px #121640,0 0 0 14px #ff8a1a,0 0 80px rgba(255,138,26,.7),inset 0 0 80px rgba(0,0,0,.5)}
+.seat .fighter.turn{border-color:#ff8a1a;box-shadow:0 7px 0 #121640,0 0 0 6px rgba(255,138,26,.45),0 0 36px rgba(255,138,26,.8);animation:hotglow 1.2s ease-in-out infinite alternate}@keyframes hotglow{to{box-shadow:0 7px 0 #121640,0 0 0 10px rgba(255,138,26,.25),0 0 50px rgba(255,61,110,.7)}}.hot{color:#e8590c;font-weight:800}.hot .ic{vertical-align:-2px}
+@media (prefers-reduced-motion:reduce){.seat .fighter.turn{animation:none}}
 .act.field{background:#121640;color:#fff;border-color:#121640;box-shadow:0 4px 0 #ff5a36}.act.field span{color:#cfd6ff}.act b .ic{vertical-align:-4px;margin-right:4px}.act.field b .ic{color:#ffc21a}.seg .ic,.go .ic,.ghost .ic,.chip .ic{vertical-align:-3px}
 .act.mara{background:var(--tomato);color:#fff;border-color:#121640;box-shadow:0 4px 0 #121640}.act.mara span{color:#ffe5df}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -480,7 +484,7 @@ const PU={fifty:{n:"50/50",d:"Remove two wrong answers"},double:{n:"2× points",
 const PUKEYS=Object.keys(PU);
 const ATK={squeeze:{n:"Time squeeze",d:"Halve a friend's remaining time (no timer? they get 8 s)",atk:1},fog:{n:"Fog",d:"Blur a friend's answers for 4 seconds",atk:1},flip:{n:"Mirror",d:"Show a friend's question and answers back-to-front",atk:1},
   stun:{n:"Stun",d:"Lock a friend's answers for 3 seconds",atk:1},shuffle:{n:"Shuffle",d:"A friend's answers keep swapping places",atk:1},drain:{n:"Point drain",d:"Steal half the points from a friend's next correct answer",atk:1}};
-const ATKKEYS=Object.keys(ATK);Object.assign(PU,ATK,{reflect:{n:"Reflect",d:"Works by itself: bounces the next attack back at the sender"}});
+const ATKKEYS=Object.keys(ATK);Object.assign(PU,ATK,{reflect:{n:"Reflect",d:"Works by itself: bounces the next attack back at the sender"},pass:{n:"Pass",d:"Throw the question to the next player: they have to answer it"}});
 const ICON={fifty:'<path d="M3 4h8v16H3z"/><path d="M13 4h8v16h-8z"/><path d="M14 19L20 5"/>',
   double:'<path d="M3 8c0-3 6-3 6 0 0 3-6 6-6 9h6"/><path d="M13 9l7 9M20 9l-7 9"/>',
   freeze:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
@@ -498,12 +502,14 @@ const ICON={fifty:'<path d="M3 4h8v16H3z"/><path d="M13 4h8v16h-8z"/><path d="M1
   steal:'<path d="M12 20s-6-3.7-7.7-7.4C3.1 9.8 4.9 7 7.8 7c1.7 0 2.9 1 4.2 2.4C13.3 8 14.5 7 16.2 7c2.9 0 4.7 2.8 3.5 5.6C18 16.3 12 20 12 20z"/><path d="M18 1l3 3-3 3M21 4h-6"/>',
   heart:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.9 3.8 4.4 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/>',
   revive:'<path d="M20 3C11 3 5.5 8.5 4.5 17.5L3 21"/><path d="M20 3c0 8.5-5 14-13.5 14.5"/><path d="M8.5 13.5h5.5M11.5 9.5h5.5"/>',
+  seat:'<path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.6-2.6-5.6-3.6-8.5-.6 1.8-1.6 2.8-2.6 3.2C13 6.5 11.5 4 9 2c.4 3-1.5 5.5-3 7.4C4.8 11 5 12.6 5 15.5 5 19.2 7.6 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-3 0-2 1.5-2.8 2-4.5 1 1 4 2.4 4 4.5 0 1.8-1.3 3-3 3z" fill="currentColor"/>',
+  pass:'<path d="M3 12h14"/><path d="M13 6l6 6-6 6"/><path d="M21 5v14"/>',
   study:'<path d="M2 5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1v14c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><path d="M12 6v14"/>',
   battle:'<path d="M3 3l11 11M21 3L10 14"/><path d="M6.5 16.5l-3 3M17.5 16.5l3 3"/><path d="M8 13l3 3M16 13l-3 3"/>',
   marathon:'<path d="M6.5 8C3 8 2 12 2 12s1 4 4.5 4c4 0 7-8 11-8C21 8 22 12 22 12s-1 4-4.5 4c-4 0-7-8-11-8z"/>',
   missed:'<path d="M6 2h12v20l-6-4-6 4z"/><path d="M9.5 7.5l5 5M14.5 7.5l-5 5"/>',
   reflect:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M15 9H9l2.5-2.5M9 13h6l-2.5 2.5"/>'};
-const MI={study:"study",battle:"battle",marathon:"marathon",field:"bomb"};const mic=(m,s=20)=>ic(MI[m],s);
+const MI={study:"study",battle:"battle",marathon:"marathon",field:"bomb",seat:"seat"};const mic=(m,s=20)=>ic(MI[m],s);
 const ic=(k,s=20)=>`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">${ICON[k]||""}</svg>`;
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fxLayer=()=>{const qc=$("#qc");if(!qc)return null;let l=qc.querySelector(".fxlayer");if(!l){l=document.createElement("div");l.className="fxlayer";qc.appendChild(l)}return l};
@@ -731,6 +737,7 @@ const showHome=(prefill)=>{leaveRoom();clearT();G=null;drawHud();SND.play("title
    <button class="act study" data-a="setup" data-m="study"><b>${mic("study",22)} Study mode</b><span>Master chapters solo or with friends. No question limit.</span></button>
    <button class="act battle" data-a="setup" data-m="battle"><b>${mic("battle",22)} Battle</b><span>Any chapters, any number of questions, speed points</span></button>
    <button class="act field" data-a="setup" data-m="field"><b>${mic("field",22)} Battlefield</b><span>Live with friends: same question for everyone at once. First right answer bombs the rest.</span></button>
+   <button class="act hotseat" data-a="setup" data-m="seat"><b>${mic("seat",22)} Hot Seat</b><span>Live with friends: take turns answering. Miss and you lose a heart. Skills to save yourself or sabotage.</span></button>
    <button class="act mara" data-a="setup" data-m="marathon"><b>${mic("marathon",22)} Marathon</b><span>Endless questions with lives. Last one standing.</span></button>
    <button class="act" data-a="missed" ${Object.keys(S.miss).length?"":"disabled style=\"opacity:.55;cursor:default\""}><b>${ic("missed",22)} Missed questions · ${Object.keys(S.miss).length}</b><span>${Object.keys(S.miss).length?"Drill the questions you got wrong. Correct answers clear them.":"Questions you get wrong will be saved here"}</span></button>
   </div>${Object.keys(S.miss).length?`<p class="note" style="margin:-8px 0 14px"><button class="back" data-a="misslist" style="padding:0;min-height:0;text-decoration:underline">See all ${Object.keys(S.miss).length} missed questions with answers</button></p>`:""}
@@ -745,6 +752,7 @@ addEventListener("resize",()=>{if(wideNow!==null&&$("#mapbox")&&(innerWidth>=640
 const showFinalPick=()=>{SND.play("title");$("#app").innerHTML=`<div class="wrap"><button class="back" data-a="home">← Back</button><div class="panel"><h2 style="font-size:clamp(28px,5vw,40px);margin:0">Final battle</h2><p class="note">Every chapter, about 70% IP like the real exam. Pick how you want to fight.</p>
   <div class="modes" style="margin-top:14px"><button class="act battle" data-a="setup" data-m="battle"><b>${mic("battle",22)} Battle</b><span>Same questions for everyone, speed points. Solo, with friends, or a challenge code.</span></button>
   <button class="act field" data-a="setup" data-m="field"><b>${mic("field",22)} Battlefield</b><span>Live with friends: one try each, first right answer bombs the rest.</span></button>
+  <button class="act hotseat" data-a="setup" data-m="seat"><b>${mic("seat",22)} Hot Seat</b><span>Live with friends: take turns answering, use skills, last one standing.</span></button>
   <button class="act mara" data-a="setup" data-m="marathon"><b>${mic("marathon",22)} Marathon</b><span>Endless questions with lives. Last one standing.</span></button></div></div></div>`;scrollTo(0,0)};
 const showChapter=id=>{if(id==="FINAL")return showFinalPick();const c=chOf(id);const st=chStats(QBY[id]);SND.play("study");
   $("#app").innerHTML=`<div class="wrap"><button class="back" data-a="home">← Back to map</button>
@@ -753,41 +761,41 @@ const showChapter=id=>{if(id==="FINAL")return showFinalPick();const c=chOf(id);c
   <p style="margin:14px 0 6px"><b>${st.m}/${st.t} mastered</b> <span class="note">(a question is mastered after ${NEED} correct answers in a row)</span></p><div class="mbar"><i style="width:${st.p*100}%"></i></div>
   <h3 style="font-size:21px;margin:18px 0 0">Power-ups: remember these five</h3>
   <ul class="power">${c.must.map((m,i)=>`<li><i>${i+1}</i><span>${esc(m)}</span></li>`).join("")}</ul>
-  <div class="row"><button class="go green" data-a="solostudy" data-ch="${id}">${mic("study",18)} ${st.p>=1?"Review this chapter":"Study solo"}</button><button class="go alt" data-a="setup" data-m="study" data-ch="${id}">${mic("study",18)} Study with friends</button><button class="ghost" data-a="setup" data-m="battle" data-ch="${id}">${mic("battle",18)} Battle this chapter</button><button class="ghost" data-a="setup" data-m="field" data-ch="${id}">${mic("field",18)} Battlefield this chapter</button><button class="ghost" data-a="setup" data-m="marathon" data-ch="${id}">${mic("marathon",18)} Marathon this chapter</button></div></div>
+  <div class="row"><button class="go green" data-a="solostudy" data-ch="${id}">${mic("study",18)} ${st.p>=1?"Review this chapter":"Study solo"}</button><button class="go alt" data-a="setup" data-m="study" data-ch="${id}">${mic("study",18)} Study with friends</button><button class="ghost" data-a="setup" data-m="battle" data-ch="${id}">${mic("battle",18)} Battle this chapter</button><button class="ghost" data-a="setup" data-m="field" data-ch="${id}">${mic("field",18)} Battlefield this chapter</button><button class="ghost" data-a="setup" data-m="seat" data-ch="${id}">${mic("seat",18)} Hot Seat this chapter</button><button class="ghost" data-a="setup" data-m="marathon" data-ch="${id}">${mic("marathon",18)} Marathon this chapter</button></div></div>
   <h3 class="sec">Codex: full notes</h3>
   ${c.notes.map(([t,qs],i)=>`<details ${i===0?"open":""}><summary>${esc(t)}</summary><div class="qa">${qs.map(([k,q,a])=>`<span class="n">${esc(k)}</span><span class="q">${esc(q)}</span><span class="a">${esc(a)}</span>`).join("")}</div></details>`).join("")}
   <div class="row" style="margin-bottom:40px"><button class="go green" data-a="solostudy" data-ch="${id}">Study Chapter ${id}</button><button class="ghost" data-a="resetch" data-ch="${id}">Reset mastery</button></div></div>`;scrollTo(0,0)};
 
 /* ---------- SETUP (solo or room) ---------- */
 let SET=null;
-const MODEINFO={field:"Rooms only. Everyone sees the same question at the same moment and gets one answer. A wrong answer is crossed out for everyone. The first correct answer throws a bomb: every other player loses a heart. Last one standing wins.",study:"Questions keep coming until every one is mastered (2 correct in a row). Wrong answers come back soon. No timer.",battle:"Everyone gets the same questions. Points: 500 for correct + up to 500 for speed + streak bonus.",marathon:"Endless questions. A wrong answer or running out of time costs a life. Survive and score."};
+const MODEINFO={seat:"Rooms only. Players take turns in the hot seat: everyone sees the question, but only the player in the seat answers. Wrong or no answer loses a heart; last one standing wins. Use skills on your turn (50/50, freeze, shield, second chance, pass) or attack whoever is in the seat (squeeze, fog, stun, shuffle, mirror). Every right answer earns a skill.",field:"Rooms only. Everyone sees the same question at the same moment and gets one answer. A wrong answer is crossed out for everyone. The first correct answer throws a bomb: every other player loses a heart. Last one standing wins.",study:"Questions keep coming until every one is mastered (2 correct in a row). Wrong answers come back soon. No timer.",battle:"Everyone gets the same questions. Points: 500 for correct + up to 500 for speed + streak bonus.",marathon:"Endless questions. A wrong answer or running out of time costs a life. Survive and score."};
 const showSetup=(mode,chs)=>{SET={mode:mode||"battle",chs:chs&&chs.length?chs.slice():(mode==="study"?["A"]:CH.map(c=>c.id)),n:20,lives:3,time:mode==="study"?0:20,weighted:true,diff:"normal",pu:true,...(SET&&!mode?SET:{})};if(mode)SET.mode=mode;if(chs)SET.chs=chs.slice();drawSetup()};
 const drawSetup=()=>{const s=SET;const hosting=D&&D.mode==="host";const pool=poolOf(s.chs).length;const mixed=s.chs.some(isIP)&&s.chs.some(c=>!isIP(c));SND.play(hosting?"lobby":"title");
   $("#app").innerHTML=`<div class="wrap"><button class="back" data-a="${hosting?"lobby":"home"}">← ${hosting?"Back to room":"Back"}</button><div class="panel">
   <h2 style="font-size:clamp(28px,5vw,40px);margin:0">${hosting?"Room settings":"Set up a game"}</h2>
-  <label class="lbl">Mode</label><div class="seg">${["study","battle","field","marathon"].map(m=>`<button data-a="smode" data-m="${m}" aria-pressed="${s.mode===m}">${mic(m,18)} ${m==="study"?"Study (mastery)":m==="battle"?"Battle":m==="marathon"?"Marathon":"Battlefield"}</button>`).join("")}</div>
+  <label class="lbl">Mode</label><div class="seg">${["study","battle","field","seat","marathon"].map(m=>`<button data-a="smode" data-m="${m}" aria-pressed="${s.mode===m}">${mic(m,18)} ${m==="study"?"Study (mastery)":m==="battle"?"Battle":m==="marathon"?"Marathon":m==="seat"?"Hot Seat":"Battlefield"}</button>`).join("")}</div>
   <p class="note">${MODEINFO[s.mode]}</p>
   <label class="lbl">Chapters <span class="note" style="font-weight:400">· ${pool} questions in pool</span></label>
   <div class="chips">${CH.map(c=>`<button class="chip ${c.ip?"ipc":""}" data-a="sch" data-ch="${c.id}" aria-pressed="${s.chs.includes(c.id)}">${c.id} · ${esc(c.name)}</button>`).join("")}</div>
   <div class="row" style="margin-top:10px"><button class="ghost" data-a="spre" data-p="all">All chapters</button><button class="ghost" data-a="spre" data-p="ip">IP only (A–D)</button><button class="ghost" data-a="spre" data-p="ot">Other chapters (E–H)</button></div>
   ${s.mode==="battle"?`<label class="lbl" for="sn">Number of questions</label><div class="row" style="margin-top:0"><input type="number" id="sn" min="3" max="300" value="${s.n}">${[10,20,30,50].map(n=>`<button class="ghost" data-a="sn" data-n="${n}">${n}</button>`).join("")}<button class="ghost" data-a="sn" data-n="${pool}">All ${pool}</button></div><p class="note">More than ${pool} repeats questions in a new order.</p>`:""}
   ${s.mode==="marathon"?`<label class="lbl">Lives</label><div class="seg">${[1,3,5,0].map(n=>`<button data-a="slives" data-n="${n}" aria-pressed="${s.lives===n}">${n?n+" "+(n===1?"life":"lives"):"∞ lives (endless)"}</button>`).join("")}</div>`:""}
-  ${s.mode==="field"?`<label class="lbl">Hearts each</label><div class="seg">${[3,5,7].map(n=>`<button data-a="slives" data-n="${n}" aria-pressed="${s.lives===n}">${n} hearts</button>`).join("")}</div>`:""}
+  ${s.mode==="field"||s.mode==="seat"?`<label class="lbl">Hearts each</label><div class="seg">${[3,5,7].map(n=>`<button data-a="slives" data-n="${n}" aria-pressed="${s.lives===n}">${n} hearts</button>`).join("")}</div>`:""}
   <label class="lbl">Difficulty</label><div class="seg">${Object.entries(DIFF).map(([k,v])=>`<button data-a="sdiff" data-n="${k}" aria-pressed="${s.diff===k}">${v.name}</button>`).join("")}</div><p class="note" style="margin:6px 0 0">${DIFF[s.diff].desc}${s.mode==="study"?" (study always covers every question in the chapter; difficulty sets the options)":""}.</p>
   <label class="lbl" for="stime">Timer per question</label><div class="row" style="margin-top:0"><div class="seg">${[0,10,15,20,30,45,60].map(n=>`<button data-a="stime" data-n="${n}" aria-pressed="${s.time===n}">${n?n+"s":"∞ Infinite"}</button>`).join("")}</div><span class="note">or custom</span><input type="number" id="stime" min="5" max="120" value="${s.time||""}" placeholder="sec" aria-label="Custom seconds per question" style="width:100px"></div>
-  ${s.mode!=="study"&&s.mode!=="field"?`<label class="toggle"><input type="checkbox" id="spu" ${s.pu?"checked":""}> Power-ups (50/50, 2× points, time freeze, shield, second chance; in rooms also battle skills to attack friends)</label>`:""}
+  ${s.mode!=="study"&&s.mode!=="field"&&s.mode!=="seat"?`<label class="toggle"><input type="checkbox" id="spu" ${s.pu?"checked":""}> Power-ups (50/50, 2× points, time freeze, shield, second chance; in rooms also battle skills to attack friends)</label>`:""}
   ${mixed&&s.mode!=="study"?`<label class="toggle"><input type="checkbox" id="sw" ${s.weighted?"checked":""}> Exam weighting: about 70% IP questions</label>`:""}
   ${hosting?"":`<label class="lbl" for="sname">Your name (for rooms)</label><input type="text" id="sname" maxlength="16" value="${esc(S.name||"")}" placeholder="e.g. Ray">`}
   <div id="dstatus"></div>
-  <div class="row" style="margin-top:20px">${hosting?`<button class="go" data-a="applyset">Save room settings</button>`:`${s.mode==="field"?`<span class="note" style="margin:0">Battlefield needs friends:</span>`:`<button class="go green" data-a="solo">Play solo</button>`}<button class="go alt" data-a="host" ${typeof Peer==="undefined"?"disabled":""}>Create room for friends</button>`}
+  <div class="row" style="margin-top:20px">${hosting?`<button class="go" data-a="applyset">Save room settings</button>`:`${s.mode==="field"||s.mode==="seat"?`<span class="note" style="margin:0">${s.mode==="seat"?"Hot Seat":"Battlefield"} needs friends:</span>`:`<button class="go green" data-a="solo">Play solo</button>`}<button class="go alt" data-a="host" ${typeof Peer==="undefined"?"disabled":""}>Create room for friends</button>`}
   ${s.mode==="battle"&&!hosting?`<button class="ghost" data-a="mkcode">Challenge code</button>`:""}</div>
   ${hosting?"":`<p class="note">Rooms connect browsers directly and work from the game's web address (GitHub Pages). If a network blocks that, use a challenge code: everyone plays the same set and compares scores.</p>`}
   </div></div>`};
 const readSet=()=>{const tm=$("#stime");if(tm&&tm.value!==""){const v=parseInt(tm.value,10);if(!isNaN(v))SET.time=v<=0?0:Math.max(5,Math.min(120,v))}const pu=$("#spu");if(pu)SET.pu=pu.checked;const n=$("#sn");if(n){const v=parseInt(n.value,10);SET.n=Math.max(3,Math.min(300,isNaN(v)?20:v))}const w=$("#sw");if(w)SET.weighted=w.checked;const nm=$("#sname");if(nm&&nm.value.trim()){S.name=nm.value.trim().slice(0,16);save()}};
-const cfgFrom=s=>({mode:s.mode,chs:s.chs.slice(),n:s.n,lives:s.mode==="field"&&![3,5,7].includes(s.lives)?3:s.lives,time:s.time||0,diff:s.diff||"normal",pu:s.mode!=="study"&&s.mode!=="field"&&!!s.pu,weighted:s.mode!=="study"&&s.weighted&&s.chs.some(isIP)&&s.chs.some(c=>!isIP(c))});
+const cfgFrom=s=>({mode:s.mode,chs:s.chs.slice(),n:s.n,lives:(s.mode==="field"||s.mode==="seat")&&![3,5,7].includes(s.lives)?3:s.lives,time:s.time||0,diff:s.diff||"normal",pu:s.mode!=="study"&&s.mode!=="field"&&s.mode!=="seat"&&!!s.pu,weighted:s.mode!=="study"&&s.weighted&&s.chs.some(isIP)&&s.chs.some(c=>!isIP(c))});
 const cfgText=c=>{const ch=c.chs.length===8?"all chapters":c.chs.length===4&&c.chs.every(isIP)?"IP chapters A–D":"chapter"+(c.chs.length>1?"s ":" ")+c.chs.join(", ");
   const tail=` · ${DIFF[c.diff||"normal"].name} · ${c.time?c.time+"s timer":"∞ time"}${c.weighted?" · 70% IP":""}${c.pu?" · power-ups":""}`;
-  return c.mode==="study"?`Study · ${ch} · until mastered${tail}`:c.mode==="battle"?`Battle · ${c.n} questions · ${ch}${tail}`:c.mode==="field"?`Battlefield · ${c.lives} hearts · ${ch}${tail}`:`Marathon · ${c.lives?c.lives+" "+(c.lives===1?"life":"lives"):"∞ lives"} · ${ch}${tail}`};
+  return c.mode==="study"?`Study · ${ch} · until mastered${tail}`:c.mode==="battle"?`Battle · ${c.n} questions · ${ch}${tail}`:c.mode==="field"?`Battlefield · ${c.lives} hearts · ${ch}${tail}`:c.mode==="seat"?`Hot Seat · ${c.lives} hearts · skills · ${ch}${tail}`:`Marathon · ${c.lives?c.lives+" "+(c.lives===1?"life":"lives"):"∞ lives"} · ${ch}${tail}`};
 
 /* ---------- GAME ENGINE ---------- */
 let G=null,TMR=null,SHF=null;const clearT=()=>{if(TMR){clearInterval(TMR);TMR=null}if(SHF){clearInterval(SHF);SHF=null}};
@@ -802,6 +810,7 @@ const startGame=(cfg,seed)=>{clearT();touchDay();const base={hist:[],cfg,i:0,pts
     else{const ci=cfg.weighted?cycler(ip,r):null,co=cfg.weighted?cycler(ot,r):null,ca=cycler(all,r);G.gen=()=>{const id=cfg.weighted?(r()<.7?ci.next():co.next()):ca.next();G.seq.push(id);G.ord.push(shuf([0,1,2,3],r))}}}
   if(D&&D.mode!=="solo"){D.myDone=false;D.final=false}
   if(cfg.mode==="field")return fieldInit();
+  if(cfg.mode==="seat")return seatInit();
   SND.setIntensity(0,0);SND.play(cfg.mode==="study"?"study":cfg.mode==="battle"?"battle":"marathon");if(cfg.mode!=="study")SND.jingle("start");
   sendProg();ask()};
 const curQ=()=>{if(G.cfg.mode==="study")return{id:G.queue[0],ord:G.curOrd||(G.curOrd=shuf([0,1,2,3]))};if(G.cfg.mode==="marathon")while(G.seq.length<=G.i)G.gen();return{id:G.seq[G.i],ord:G.ord[G.i]}};
@@ -949,7 +958,7 @@ const RT=code=>"ppisquest/v2/"+code;
 const relayOnly=location.hash==="#relaytest";
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
 const rid=()=>Math.random().toString(36).slice(2,10);
-const leaveRoom=()=>{clearTimeout(FT);if(D){try{if(D.mode==="guest")tx("host",{t:"leave"});D.conns&&D.conns.forEach(c=>c.close());D.conn&&D.conn.close();D.peer&&D.peer.destroy();D.bc&&D.bc.close();(D.rls||[]).forEach(c=>c.close());D.rl&&D.rl.close();clearInterval(D.hb)}catch(e){}D=null}};
+const leaveRoom=()=>{clearTimeout(FT);if(SHF){clearInterval(SHF);SHF=null}if(D){try{if(D.mode==="guest")tx("host",{t:"leave"});D.conns&&D.conns.forEach(c=>c.close());D.conn&&D.conn.close();D.peer&&D.peer.destroy();D.bc&&D.bc.close();(D.rls||[]).forEach(c=>c.close());D.rl&&D.rl.close();clearInterval(D.hb)}catch(e){}D=null}};
 const tx=(to,m)=>{if(!D)return;try{if(D.bc){D.bc.postMessage({...m,from:D.me,to});return}
   const rpub=(id)=>{const c=D.rg&&D.rg.get(id);if(c&&c.alive)c.pub(RT(D.code)+"/g/"+id,m)};
   if(D.mode==="host"){if(to==="all"){D.conns.forEach(c=>{if(c.open)c.send(m)});D.rg&&D.rg.forEach((c,id)=>rpub(id))}else{const c=D.conns.get(to);if(c&&c.open)c.send(m);else rpub(to)}}
@@ -989,8 +998,8 @@ const joinRoom=()=>{const code=($("#jcode").value||"").trim().toUpperCase();if(!
   catch(e){clearTimeout(timer);relay("no peer")}};
 const sortBoard=(list,mode)=>list.sort(mode==="study"?(a,b)=>(b.t?b.m/b.t:0)-(a.t?a.m/a.t:0)||b.c-a.c||a.name.localeCompare(b.name):(a,b)=>b.pts-a.pts||b.c-a.c||a.name.localeCompare(b.name));
 const boardList=()=>sortBoard([...D.players].map(([id,p])=>({id,...p})),D.cfg.mode);
-const QM={study:"Study",battle:"Battle",field:"Battlefield",marathon:"Marathon"};
-const quickCfg=m=>{const c={...D.cfg,mode:m};if(m==="field"){if(![3,5,7].includes(c.lives))c.lives=3;c.pu=false;if(!c.time)c.time=20}else if(m==="marathon"){if(![1,3,5,0].includes(c.lives))c.lives=3;c.pu=true;if(!c.time)c.time=20}else if(m==="battle"){c.n=c.n||20;c.pu=true;if(!c.time)c.time=20}else{c.pu=false;c.time=0}c.weighted=m!=="study"&&c.chs.some(isIP)&&c.chs.some(x=>!isIP(x));return c};
+const QM={study:"Study",battle:"Battle",field:"Battlefield",seat:"Hot Seat",marathon:"Marathon"};
+const quickCfg=m=>{const c={...D.cfg,mode:m};if(m==="field"||m==="seat"){if(![3,5,7].includes(c.lives))c.lives=3;c.pu=false;if(!c.time)c.time=20}else if(m==="marathon"){if(![1,3,5,0].includes(c.lives))c.lives=3;c.pu=true;if(!c.time)c.time=20}else if(m==="battle"){c.n=c.n||20;c.pu=true;if(!c.time)c.time=20}else{c.pu=false;c.time=0}c.weighted=m!=="study"&&c.chs.some(isIP)&&c.chs.some(x=>!isIP(x));return c};
 const modeBar=(act,label)=>`<div class="modebar"><span class="note">${label}</span>${Object.entries(QM).map(([m,n])=>`<button class="chip" data-a="${act}" data-m="${m}" aria-pressed="${D.cfg.mode===m}">${mic(m,16)} ${n}</button>`).join("")}<button class="ghost" data-a="editset">More settings</button></div>`;
 const chBar=()=>`<div class="modebar"><span class="note">Chapters:</span>${CH.map(c=>`<button class="chip ${c.ip?"ipc":""}" data-a="lch" data-ch="${c.id}" aria-pressed="${D.cfg.chs.includes(c.id)}" title="${esc(c.name)}">${c.id}</button>`).join("")}<button class="ghost" data-a="lpre" data-p="all">All</button><button class="ghost" data-a="lpre" data-p="ip">IP only</button><button class="ghost" data-a="lpre" data-p="ot">Other</button></div>`;
 const setChs=chs=>{if(!chs.length)return;D.cfg={...D.cfg,chs};D.cfg.weighted=D.cfg.mode!=="study"&&chs.some(isIP)&&chs.some(x=>!isIP(x));pushLobby()};
@@ -1001,10 +1010,11 @@ const hostHandle=(from,m)=>{if(!D||D.mode!=="host")return;
     if(D.players.size>=MAXP)return tx(from,{t:"full",why:"This room is full."});D.players.set(from,zero(String(m.name||"Player").slice(0,16)));SND.fxPlay("join");tx(from,{t:"welcome"});pushLobby()}
   else if(m.t==="prog"){const p=D.players.get(from);if(!p)return;Object.assign(p,m.s);pushBoard();if(m.s.done)checkAllDone()}
   else if(m.t==="bf_a"){if(D.FP)fAns(from,m)}
+  else if(m.t==="sa"){if(D.SP)sAns(from,m)}else if(m.t==="su"){if(D.SP)sUse(from,m)}
   else if(m.t==="bf_v"){if(D.FP)fRevive(from,m.tg)}
   else if(m.t==="atk"){if(!PU[m.k]||!D.players.has(from))return;const n=D.players.get(from).name;pushFeed(n,nameOf(m.tg),m.k,m.r);if(m.tg==="host")gotAtk(m.k,from,n,m.r);else tx(m.tg,{t:"atk",k:m.k,f:from,n,r:m.r})}
   else if(m.t==="gift"){const n=D.players.get(from)?D.players.get(from).name:"someone";if(m.tg==="host")gotGift(+m.p||0,n);else tx(m.tg,{t:"gift",p:+m.p||0,n})}
-  else if(m.t==="leave"){const p=D.players.get(from);if(!p)return;if(D.FP)fLeave(from);if(!D.started){D.players.delete(from);pushLobby()}else{p.left=true;pushBoard();checkAllDone()}}};
+  else if(m.t==="leave"){const p=D.players.get(from);if(!p)return;if(D.FP)fLeave(from);if(D.SP)sLeave(from);if(!D.started){D.players.delete(from);pushLobby()}else{p.left=true;pushBoard();checkAllDone()}}};
 const hostStart=()=>{if(!D||D.mode!=="host")return;if(D.players.size<2)return setStatus("Wait for at least one friend to join.");
   [...D.players].forEach(([id,p])=>{if(p.left)D.players.delete(id);else Object.assign(p,zero(p.name))});const seed=Math.floor(Math.random()*2**31);D.started=true;D.final=false;D.board=boardList();
   D.feed=[];tx("all",{t:"start",cfg:D.cfg,seed});startGame(D.cfg,seed)};
@@ -1017,7 +1027,7 @@ const guestHandle=m=>{if(!D||D.mode!=="guest")return;
   else if(m.t==="start"){D.started=true;D.feed=[];D.cfg=m.cfg;startGame(m.cfg,m.seed)}
   else if(m.t==="board"){D.board=m.b;refreshBoard()}
   else if(m.t==="atk")gotAtk(m.k,m.f,m.n,m.r);else if(m.t==="gift")gotGift(+m.p||0,m.n);else if(m.t==="feed"){D.feed=m.f;drawFeed()}
-  else if(m.t==="bf_q")fQ(m);else if(m.t==="bf_v")fRevived(m);else if(m.t==="bf_lc")fLast(m);else if(m.t==="bf_x")fX(m);else if(m.t==="bf_r")fR(m);else if(m.t==="bf_s"){if(D.F){D.F.ps=m.ps;fieldRender()}}
+  else if(["ss","sq","sx","sr","su"].includes(m.t))sGot(m);else if(m.t==="bf_q")fQ(m);else if(m.t==="bf_v")fRevived(m);else if(m.t==="bf_lc")fLast(m);else if(m.t==="bf_x")fX(m);else if(m.t==="bf_r")fR(m);else if(m.t==="bf_s"){if(D.F){D.F.ps=m.ps;fieldRender()}}
   else if(m.t==="final"){D.board=m.b;D.final=true;if(D.myDone)showFinal()}};
 const hostGone=()=>{const msg=`<div class="status"><b>The host closed the room.</b></div>`;const s=$("#bmsg");if(s)s.innerHTML=msg;else toast("The host closed the room.");D.gone=true};
 const sendProg=()=>{if(!D||D.mode==="solo"||D.offline||!G)return;const s=myStat();if(D.mode==="host"){Object.assign(D.players.get("host"),s);pushBoard();if(s.done)checkAllDone()}
@@ -1034,9 +1044,9 @@ const renderLobby=()=>{if(!D)return;SND.play("lobby");const host=D.mode==="host"
   <div class="row">${host?`<button class="go" data-a="start">Start</button><span class="note">${list.length<2?"Waiting for friends to join…":"Start when everyone is in."}</span>`:`<span class="status" style="margin:0">Waiting for the host to start…</span>`}</div>${!host&&D.via?`<p class="note" style="margin:12px 0 0">${D.via==="relay"?"Connected through the relay: your network blocks direct links, so messages take a detour. Everything works the same.":"Connected directly to the host."}</p>`:""}${host&&D.rg&&D.rg.size?`<p class="note" style="margin:12px 0 0">${D.rg.size} ${D.rg.size===1?"player is":"players are"} connected through the relay.</p>`:""}</div></div>`};
 const rowsHTML=(list,full)=>{const mode=D.cfg?D.cfg.mode:"battle";const n=mode==="battle"?D.cfg.n:1;let rows=list.map((p,k)=>({...p,rank:k+1}));
   if(!full&&rows.length>6){const mi=rows.findIndex(p=>p.id===D.me);const top=rows.slice(0,5);rows=mi>=5?[...top,rows[mi]]:rows.slice(0,6)}
-  return rows.map(p=>{const right=mode==="field"?`${p.hp>0?"♥".repeat(p.hp):"out"} · ${p.b||0} bomb${p.b===1?"":"s"}`:mode==="study"?`${p.m}/${p.t||"?"}`:mode==="marathon"?`${p.out?"out":"♥".repeat(Math.max(0,p.lives))} · ${p.pts}`:`${p.pts}`;
-    const w=mode==="field"?(p.hp||0)/(D.cfg.lives||3)*100:mode==="study"?(p.t?p.m/p.t*100:0):mode==="battle"?Math.min(100,(p.i||0)/n*100):Math.min(100,(p.c||0)*4);
-    return `<div class="lbrow ${mode==="study"?"study":""} ${p.id===D.me?"me":""} ${p.left?"left":""} ${p.out?"out":""}"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}${p.id===D.me?" (you)":""}${p.left?" · left":p.done&&mode!=="marathon"&&mode!=="field"?" · done":""}</span><span class="bar"><i style="width:${w}%"></i></span><span class="pt">${right}</span></div>`}).join("")};
+  return rows.map(p=>{const right=mode==="seat"?`${p.hp>0?"♥".repeat(p.hp):"out"} · ${p.b||0} right`:mode==="field"?`${p.hp>0?"♥".repeat(p.hp):"out"} · ${p.b||0} bomb${p.b===1?"":"s"}`:mode==="study"?`${p.m}/${p.t||"?"}`:mode==="marathon"?`${p.out?"out":"♥".repeat(Math.max(0,p.lives))} · ${p.pts}`:`${p.pts}`;
+    const w=mode==="field"||mode==="seat"?(p.hp||0)/(D.cfg.lives||3)*100:mode==="study"?(p.t?p.m/p.t*100:0):mode==="battle"?Math.min(100,(p.i||0)/n*100):Math.min(100,(p.c||0)*4);
+    return `<div class="lbrow ${mode==="study"?"study":""} ${p.id===D.me?"me":""} ${p.left?"left":""} ${p.out?"out":""}"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}${p.id===D.me?" (you)":""}${p.left?" · left":p.done&&mode!=="marathon"&&mode!=="field"&&mode!=="seat"?" · done":""}</span><span class="bar"><i style="width:${w}%"></i></span><span class="pt">${right}</span></div>`}).join("")};
 const drawBoard=()=>{const el=$("#board");if(!el||!D||D.offline)return;el.innerHTML=rowsHTML(D.board.length?D.board:[{id:D.me,name:D.name,...zero(D.name)}],el.dataset.full==="1")};
 const waitText=()=>{const a=D.board.filter(p=>!p.left);return `${a.filter(p=>p.done).length} of ${a.length} players finished`};
 const refreshBoard=()=>{drawBoard();drawFeed();drawSpec();const w=$("#waitp");if(w&&D&&D.mode==="host")w.textContent=waitText()};
@@ -1044,13 +1054,13 @@ const showFinal=()=>{clearT();const b=D.board;const mode=D.cfg.mode;const myRank
   const top=b[0];const meRow=b.find(p=>p.id===D.me)||{pts:0};const winNow=mode!=="study"&&top&&meRow.pts===top.pts;if(winNow)award("champ");SND.play("results");
   const pod=[b[1],b[0],b[2]];const h=[110,150,80];const lab=["2nd","1st","3rd"];
   $("#app").innerHTML=`<div class="wrap"><div id="bmsg"></div><div class="panel"><h2 style="font-size:clamp(30px,6vw,44px);margin:0">${mode==="study"?"Study session complete":myRank===1?"You win!":`You placed #${myRank}`}</h2>
-  ${mode==="study"?"":`<div class="podium">${pod.map((p,k)=>p?`<div class="pcol"><b class="pn">${esc(p.name)}</b><span class="note">${mode==="field"?(p.hp>0?"last one standing":"out in round "+p.er):p.pts+" pts"}</span><div class="pblock" style="height:${h[k]}px;background:${k===1?"var(--gold)":k===0?"#cfd6ff":"#ffb3a3"}"><span>${lab[k]}</span></div></div>`:`<div class="pcol"></div>`).join("")}</div>`}
+  ${mode==="study"?"":`<div class="podium">${pod.map((p,k)=>p?`<div class="pcol"><b class="pn">${esc(p.name)}</b><span class="note">${mode==="field"||mode==="seat"?(p.hp>0?"last one standing":"out in round "+p.er):p.pts+" pts"}</span><div class="pblock" style="height:${h[k]}px;background:${k===1?"var(--gold)":k===0?"#cfd6ff":"#ffb3a3"}"><span>${lab[k]}</span></div></div>`:`<div class="pcol"></div>`).join("")}</div>`}
   <h3 class="lbh">Final standings</h3><div id="board" data-full="1"></div>
   <p class="note">${G?`${G.c}/${G.a} correct · best streak ${G.best} · +${G.xp} XP`:""}</p>
   ${D.mode==="host"?`<div class="panel nextg"><b>Next game</b><p class="note" style="margin:2px 0 8px">Pick a mode to start it straight away, with everyone still in the room.</p><div class="row" style="margin-top:0">${Object.entries(QM).map(([m,n])=>`<button class="${m===mode?"go":"ghost"}" data-a="qmode" data-m="${m}">${mic(m,18)} ${m===mode?"Play "+n+" again":n}</button>`).join("")}<button class="ghost" data-a="editset">Change settings</button></div></div>`:""}<div class="row"><button class="ghost" data-a="replayfx">Replay finale</button>${D.mode==="host"?`<button class="ghost" data-a="lobby">Back to lobby</button>`:`<span class="status" style="margin:0">Stay here: the host can start another game.</span>`}<button class="ghost" data-a="home">Leave room</button></div>${reviewList()}</div></div>`;drawBoard();scrollTo(0,0);setTimeout(runFinale,250)};
 const runFinale=()=>{if(!D||!D.board.length)return;const b=D.board.filter(p=>!p.left||p.pts>0);const mode=D.cfg.mode;const me=b.find(p=>p.id===D.me)||{pts:0,c:0,a:0};const top=b[0];
-  if(mode==="field"){const w=b[0],rk=b.findIndex(p=>p.id===D.me)+1;if(w.id===D.me)return celebrate("win",{me:D.name,winner:D.name,losers:b.slice(1).map(p=>p.name),loser:b.length===2?b[1].name:"everyone",margin:0,flawless:!!(G&&G.a>0&&G.c===G.a),stat:`Last one standing · ${w.hp} ♥ left · ${w.b} bomb${w.b===1?"":"s"} thrown`});
-    return celebrate("lose",{me:D.name,winner:w.name,margin:0,stat:`#${rk} · out in round ${me.er||"?"} · ${me.b||0} bomb${me.b===1?"":"s"} thrown`})}
+  if(mode==="field"||mode==="seat"){const w=b[0],rk=b.findIndex(p=>p.id===D.me)+1,unit=x=>mode==="seat"?`${x||0} right answer${x===1?"":"s"}`:`${x||0} bomb${x===1?"":"s"} thrown`;if(w.id===D.me)return celebrate("win",{me:D.name,winner:D.name,losers:b.slice(1).map(p=>p.name),loser:b.length===2?b[1].name:"everyone",margin:0,flawless:!!(G&&G.a>0&&G.c===G.a),stat:`Last one standing · ${w.hp} ♥ left · ${unit(w.b)}`});
+    return celebrate("lose",{me:D.name,winner:w.name,margin:0,stat:`#${rk} · out in round ${me.er||"?"} · ${unit(me.b)}`})}
   if(mode==="study")return celebrate("team",{winner:"",me:D.name,stat:`${me.m}/${me.t} mastered`});
   const tops=b.filter(p=>p.pts===top.pts);const others=b.filter(p=>p.pts<top.pts);const second=others[0];
   if(me.pts===top.pts){celebrate("win",{me:D.name,winner:D.name,losers:others.map(p=>p.name),loser:others.length===1?others[0].name:others.length?"everyone":"nobody",margin:second?top.pts-second.pts:0,flawless:!!(G&&G.a>0&&G.c===G.a),stat:second?`${top.pts} pts · beat ${second.name} by ${top.pts-second.pts}`:`${top.pts} pts`+(tops.length>1?" · shared first place":"")})}
@@ -1138,15 +1148,93 @@ const fieldRender=()=>{if(!D||!D.F||!G||G.cfg.mode!=="field")return;const F=D.F,
     :myRv&&dead.length&&!F.rvHide?`<div class="fskill">${ic("revive",22)}<b>Revive token${me.rv>1?" ×"+me.rv:""}</b><span class="note">Optional: bring someone back with 1 heart?</span>${dead.map(p=>`<button class="go green" data-a="frev" data-id="${esc(p.id)}">Revive ${p.id===D.me?"yourself":esc(p.name)}</button>`).join("")}<button class="ghost" data-a="frevhide">Not now</button></div>`
     :myRv?`<div class="fskill quiet">${ic("revive",18)} You hold a revive token${dead.length?` <button class="hnav" data-a="frevshow">use it</button>`:". It lights up when someone is knocked out."}</div>`:"";
   const panel=`<div class="panel qcard" id="qc">${F.phase==="last"?`<div class="kband k-revive">${ic("revive",22)}<b>Last chance</b><span>Only one player is left standing. Anyone holding a revive token has 7 seconds to use it.</span></div>`:""}${body}${rbar}${D.mode==="host"?`<div class="row" style="margin-top:12px"><button class="ghost" data-a="fend">End battle now</button></div>`:""}</div>`;
-  const n=F.ps.length,wide=innerWidth>=900;
-  if(n>8||n<2){$("#app").innerHTML=`<div class="wrap"><button class="back" data-a="quit">← Leave room</button><div class="arena">${F.ps.map(card).join("")}</div>${panel}</div>`;return}
-  const mi=Math.max(0,F.ps.findIndex(p=>p.id===D.me));const order=[...F.ps.slice(mi),...F.ps.slice(0,mi)];
-  const sides=order.map((p,k)=>{const th=2*Math.PI*k/n,s=Math.sin(th),c=Math.cos(th);return Math.abs(s)>.3?(s>0?"r":"l"):(c>0?"b":"t")});
-  const seats=order.map((p,k)=>{const th=2*Math.PI*k/n,s=Math.sin(th),c=Math.cos(th);const side=Math.abs(s)>.3?(s>0?"r":"l"):(c>0?"b":"t");
-    return `<div class="seat s-${side}" style="--top:calc(50% + ${c.toFixed(3)} * (50% - ${wide?95:70}px))">${card(p)}<i class="fshadow"></i></div>`}).join("");
-  $("#app").innerHTML=`<div class="wrap fieldwrap"><button class="back" data-a="quit">← Leave room</button>
-  <div class="stage ${wide?"wide":"narrow"} k-${F.k||"normal"} ${sides.includes("t")?"hastop":""} ${sides.some(x=>x==="l"||x==="r")?"hasside":""}"><div class="floor"><i></i></div>${seats}<div class="center">${wide?panel:`<div class="hub"><b>VS</b><span>${F.r?"Round "+F.r:"Ready"}</span></div>`}</div></div>${wide?"":panel}</div>`};
-let FRZ=null;addEventListener("resize",()=>{clearTimeout(FRZ);FRZ=setTimeout(()=>{if(D&&D.F&&G&&G.cfg.mode==="field"&&$(".stage, .arena"))fieldRender()},200)});
+  $("#app").innerHTML=arenaHTML(F.ps,card,panel,"k-"+(F.k||"normal"),F.r?"Round "+F.r:"Ready")};
+const arenaHTML=(ps,card,panel,kcls,hub)=>{const n=ps.length,wide=innerWidth>=900;
+  if(n>8||n<2)return `<div class="wrap"><button class="back" data-a="quit">← Leave room</button><div class="arena">${ps.map(card).join("")}</div>${panel}</div>`;
+  const mi=Math.max(0,ps.findIndex(p=>p.id===D.me));const order=[...ps.slice(mi),...ps.slice(0,mi)];
+  const geo=order.map((p,k)=>{const th=2*Math.PI*k/n,s=Math.sin(th),c=Math.cos(th);return{p,c,side:Math.abs(s)>.3?(s>0?"r":"l"):(c>0?"b":"t")}});
+  const seats=geo.map(g=>`<div class="seat s-${g.side}" style="--top:calc(50% + ${g.c.toFixed(3)} * (50% - ${wide?95:70}px))">${card(g.p)}<i class="fshadow"></i></div>`).join("");
+  return `<div class="wrap fieldwrap"><button class="back" data-a="quit">← Leave room</button>
+  <div class="stage ${wide?"wide":"narrow"} ${kcls} ${geo.some(g=>g.side==="t")?"hastop":""} ${geo.some(g=>g.side==="l"||g.side==="r")?"hasside":""}"><div class="floor"><i></i></div>${seats}<div class="center">${wide?panel:`<div class="hub"><b>VS</b><span>${esc(hub)}</span></div>`}</div></div>${wide?"":panel}</div>`};
+let FRZ=null;addEventListener("resize",()=>{clearTimeout(FRZ);FRZ=setTimeout(()=>{if(!D||!G||!$(".stage, .arena"))return;if(D.F&&G.cfg.mode==="field")fieldRender();else if(D.S&&G.cfg.mode==="seat")seatRender()},200)});
+
+/* ---------- HOT SEAT (turn-based, host-run) ---------- */
+const SEAT_OWN=["fifty","freeze","shield","retry","pass"],SEAT_ATK=["squeeze","fog","stun","shuffle","flip"];let STK=null;
+const seatRoll=()=>Math.random()<.5?SEAT_ATK[Math.floor(Math.random()*SEAT_ATK.length)]:[...SEAT_OWN,"reflect"][Math.floor(Math.random()*(SEAT_OWN.length+1))];
+const sState=()=>D.SO.map(id=>{const p=D.SP.get(id);return{id,name:p.name,hp:p.hp,c:p.c,er:p.er,sk:p.sk.slice(),pd:p.pend.length}});
+const sAlive=()=>D.SO.filter(id=>D.SP.get(id).hp>0);
+const sNext=from=>{const n=D.SO.length;for(let k=1;k<=n;k++){const i=(from+k+n)%n;if(D.SP.get(D.SO[i]).hp>0)return i}return -1};
+const seatInit=()=>{clearTimeout(FT);D.myDone=true;D.S={r:0,ps:[],phase:"wait",elim:[],act:{}};SND.setIntensity(0,0);SND.play("battle");SND.jingle("start");
+  if(STK)clearInterval(STK);STK=setInterval(()=>{if(!D||!D.S||!G||G.cfg.mode!=="seat"){clearInterval(STK);STK=null;return}const S=D.S;if(S.phase!=="q"||!S.T)return;const b=$("#ftbar"),s=$("#fsec");if(S.frozen){if(s)s.textContent="frozen";if(b)b.style.background="#8fd3ff";return}const left=Math.max(0,S.T-(performance.now()-S.t0)/1000);if(b){b.style.width=Math.min(100,left/(G.cfg.time||S.T)*100)+"%";b.style.background=left<5||S.sq?"var(--tomato)":"var(--gold)"}if(s)s.textContent=Math.ceil(left)+"s"},100);
+  if(D.mode==="host"){D.SO=[...D.players].filter(([id,p])=>!p.left).map(([id])=>id);D.SP=new Map(D.SO.map(id=>[id,{id,name:D.players.get(id).name,hp:G.cfg.lives||3,c:0,a:0,er:0,sk:[SEAT_ATK[Math.floor(Math.random()*SEAT_ATK.length)],SEAT_OWN[Math.floor(Math.random()*SEAT_OWN.length)]],pend:[]}]));
+    D.S.ptr=Math.floor(Math.random()*D.SO.length)-1;D.S.ps=sState();tx("all",{t:"ss",ps:D.S.ps});setTimeout(()=>{if(D&&D.SP)sTurn()},2600)}
+  seatRender()};
+const sSend=m=>{tx("all",m);sGot(m)};
+const sTimer=sec=>{clearTimeout(FT);if(sec){const r=D.S.r,tn=D.S.turn;D.S.dl=performance.now()+sec*1000;FT=setTimeout(()=>{if(D&&D.SP&&D.S.r===r&&D.S.turn===tn&&D.S.phase==="q")sJudge(-1)},sec*1000+600)}else D.S.dl=0};
+const sTurn=()=>{if(!D||!D.SP)return;if(sAlive().length<=1)return sEnd();D.S.ptr=sNext(D.S.ptr);const id=D.SO[D.S.ptr];G.gen();const q=G.seq[G.seq.length-1],o=fShown(G.ord[G.ord.length-1]);D.S.r++;
+  const p=D.SP.get(id);const deb=p.pend.splice(0);let T=G.cfg.time||0;if(deb.includes("squeeze"))T=T?Math.max(3,Math.round(T/2)):8;
+  Object.assign(D.S,{turn:id,q,o,elim:[],act:{},tried:false,phase:"q"});sSend({t:"sq",r:D.S.r,turn:id,q,o,T,deb,ps:sState()});sTimer(T)};
+const sAns=(from,m)=>{const S=D.S;if(!D.SP||S.phase!=="q"||m.r!==S.r||from!==S.turn)return;const p=D.SP.get(from);p.a++;
+  if(m.oi===0){p.c++;let sk=null;if(p.sk.length<3){sk=seatRoll();p.sk.push(sk)}return sDone(true,0,{sk})}
+  if(S.act.retry&&!S.tried){S.tried=true;S.elim.push(m.oi);return sSend({t:"sx",r:S.r,oi:m.oi,ps:sState()})}
+  sJudge(m.oi)};
+const sJudge=oi=>{const S=D.S,p=D.SP.get(S.turn);const blocked=!!S.act.shield;if(!blocked){p.hp--;if(p.hp<=0){p.hp=0;p.er=S.r;p.sk=[]}}sDone(false,oi,{blocked})};
+const sDone=(ok,oi,e)=>{const S=D.S;clearTimeout(FT);S.phase="res";sSend({t:"sr",r:S.r,turn:S.turn,ok,oi,sk:e.sk||null,blocked:!!e.blocked,ps:sState()});FT=setTimeout(()=>{if(D&&D.SP)sTurn()},3200)};
+const sUse=(from,m)=>{const S=D.S;if(!D.SP||S.phase!=="q"||m.r!==S.r)return;const p=D.SP.get(from);if(!p||p.hp<=0)return;const i=p.sk.indexOf(m.k);if(i<0)return;const k=m.k,mine=from===S.turn;
+  if(SEAT_OWN.includes(k)){if(!mine||S.act[k])return;p.sk.splice(i,1);S.act[k]=1;const ex={};
+    if(k==="fifty"){const w=S.o.filter(x=>x!==0&&!S.elim.includes(x));ex.rm=shuf(w).slice(0,Math.max(0,w.length-1));S.elim.push(...ex.rm)}
+    if(k==="freeze"){clearTimeout(FT);S.dl=0}
+    if(k==="pass"){const ni=sNext(D.SO.indexOf(from));if(ni<0||D.SO[ni]===from){p.sk.push(k);delete S.act[k];return}const to=D.SO[ni];S.turn=to;S.act={};S.tried=false;const T=G.cfg.time||0;sSend({t:"su",r:S.r,k,by:from,pass:to,T,ps:sState()});return sTimer(T)}
+    return sSend({t:"su",r:S.r,k,by:from,ex,ps:sState()})}
+  if(SEAT_ATK.includes(k)){if(mine)return;p.sk.splice(i,1);const tg=D.SP.get(S.turn);const ri=tg.sk.indexOf("reflect");
+    if(ri>=0){tg.sk.splice(ri,1);p.pend.push(k);return sSend({t:"su",r:S.r,k,by:from,refl:S.turn,ps:sState()})}
+    const ex={};if(k==="squeeze"&&!S.act.freeze){const left=S.dl?Math.max(0,(S.dl-performance.now())/1000):0;ex.T=left?Math.max(2,left/2):8;sTimer(ex.T)}
+    return sSend({t:"su",r:S.r,k,by:from,tg:S.turn,ex,ps:sState()})}};
+const sLeave=id=>{if(!D.SP||!D.SP.has(id))return;const p=D.SP.get(id);if(p.hp>0){p.hp=0;p.er=D.S.r;p.sk=[]}D.S.ps=sState();tx("all",{t:"ss",ps:D.S.ps});seatRender();if(D.S.turn===id&&D.S.phase==="q"){clearTimeout(FT);D.S.phase="res";FT=setTimeout(()=>{if(D&&D.SP)sTurn()},800)}else if(sAlive().length<=1&&D.S.phase!=="q"){clearTimeout(FT);FT=setTimeout(()=>{if(D&&D.SP)sTurn()},800)}};
+const sEnd=()=>{if(!D||!D.SP)return;clearTimeout(FT);D.SP.forEach((p,id)=>{const pl=D.players.get(id);if(pl)Object.assign(pl,{pts:p.hp>0?1e6+p.hp*1000+p.c:p.er*1000+p.c,hp:p.hp,b:p.c,er:p.er,c:p.c,a:p.a,lives:p.hp,done:true})});D.SP=null;endGame()};
+const sNm=id=>{const p=D.S&&(D.S.ps||[]).find(x=>x.id===id);return p?p.name:"someone"};
+const sGot=m=>{if(!D)return;if(!D.S)D.S={ps:[]};const S=D.S;
+  if(m.t==="ss"){S.ps=m.ps;return seatRender()}
+  if(m.t==="sq"){if(SHF){clearInterval(SHF);SHF=null}Object.assign(S,{r:m.r,turn:m.turn,q:m.q,o:m.o,T:m.T,t0:performance.now(),phase:"q",elim:[],act:{},ps:m.ps,ok:null,oi:null,sk:null,blocked:false,frozen:false,sq:false,lock:0,fogT:0,flip:false,shuf:false,picked:null});
+    const me=m.ps.find(p=>p.id===D.me),al=m.ps.filter(p=>p.hp>0).length;if(me&&me.hp===1)SND.play("danger");else{SND.play("battle");SND.setIntensity(Math.min(3,Math.max(0,m.ps.length-al+Math.floor(m.r/6))),al===2?1:0)}
+    seatRender();SND.fxPlay("join");if(m.turn===D.me)toast("Your turn in the hot seat!");(m.deb||[]).forEach((k,j)=>setTimeout(()=>{if(k==="squeeze")S.sq=true;sFx(k,"a reflected attack")},400+j*500));return}
+  if(m.r!==S.r)return;
+  if(m.t==="sx"){S.elim.push(m.oi);S.picked=null;S.ps=m.ps;seatRender();if(S.turn===D.me){SND.fxPlay("hurt");toast("Second chance: try again")}return}
+  if(m.t==="sr"){if(SHF){clearInterval(SHF);SHF=null}Object.assign(S,{phase:"res",ok:m.ok,oi:m.oi,ps:m.ps,sk:m.sk,blocked:m.blocked,turn:m.turn});if(G&&S.turn===D.me){G.a++;if(m.ok)G.c++}seatRender();
+    if(m.ok)SND.fxPlay("right");else if(m.blocked){SND.fxPlay("reflect");const c=fCard(S.turn);if(c){c.classList.remove("shieldfx");void c.offsetWidth;c.classList.add("shieldfx")}}
+    else{SND.fxPlay("wrong");setTimeout(()=>{boomAt(fCard(S.turn));if(S.turn===D.me){SND.fxPlay("hit");const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),700)}},250)}
+    if(m.ok&&m.sk&&S.turn===D.me)setTimeout(()=>toast(`New skill: ${PU[m.sk].n}`),500);return}
+  if(m.t==="su"){S.ps=m.ps;const by=sNm(m.by);
+    if(m.pass){if(SHF){clearInterval(SHF);SHF=null}Object.assign(S,{turn:m.pass,T:m.T,t0:performance.now(),act:{},frozen:false,sq:false,lock:0,fogT:0,flip:false,shuf:false,picked:null});seatRender();SND.fxPlay("zap");fly("pass",fCard(m.by),fCard(m.pass),1,"var(--cobalt)");toast(m.pass===D.me?`${by} passed the question to you!`:m.by===D.me?`Passed to ${sNm(m.pass)}!`:`${by} passed to ${sNm(m.pass)}`);return}
+    if(m.refl){seatRender();SND.fxPlay("reflect");fly(m.k,fCard(m.by),fCard(m.refl),1);setTimeout(()=>fly("reflect",fCard(m.refl),fCard(m.by),1,"var(--cobalt)"),550);toast(m.by===D.me?`${sNm(m.refl)} reflected your ${PU[m.k].n}: it hits you on your next turn`:m.refl===D.me?`Reflected ${by}'s ${PU[m.k].n}! It hits them on their turn`:`${sNm(m.refl)} reflected ${by}'s ${PU[m.k].n}`);return}
+    if(m.tg){if(m.k==="squeeze"&&m.ex&&m.ex.T){S.T=m.ex.T;S.t0=performance.now();S.sq=true}seatRender();SND.fxPlay("zap");fly(m.k,fCard(m.by),fCard(m.tg),1);setTimeout(()=>sFx(m.k,by),650);return}
+    if(m.k==="fifty")S.elim.push(...(m.ex.rm||[]));if(m.k==="freeze")S.frozen=true;S.act[m.k]=1;seatRender();fxPop(m.k,"use");SND.fxPlay("join");if(m.by!==D.me)toast(`${by} used ${PU[m.k].n}`)}};
+const sFx=(k,by)=>{const S=D.S;if(!S||S.phase!=="q")return;const tgt=S.turn===D.me;fxPop(k,"hit",(tgt?"from ":"by ")+by);if(tgt)SND.fxPlay("hit");const qc=$("#qc");if(qc){qc.classList.remove("shake");void qc.offsetWidth;qc.classList.add("shake")}
+  if(k==="fog"){S.fogT=Date.now()+4000;setTimeout(()=>{const o=$("#qc .opts");if(o&&Date.now()>=S.fogT)o.classList.remove("fog")},4050)}
+  if(k==="stun"){S.lock=Date.now()+3000;setTimeout(()=>{const o=$("#qc .opts");if(o&&Date.now()>=S.lock)o.classList.remove("stun")},3050)}
+  if(k==="flip")S.flip=true;if(k==="shuffle")S.shuf=true;if(k==="squeeze")S.sq=true;sApplyFx();fxParts(k,k==="fog"?4000:k==="stun"?3000:0)};
+const sApplyFx=()=>{const S=D.S,o=$("#qc .opts"),qc=$("#qc");if(!o||!qc||S.phase!=="q")return;if(S.flip)qc.classList.add("flip");if(Date.now()<S.fogT)o.classList.add("fog");if(Date.now()<S.lock)o.classList.add("stun");
+  if(S.shuf&&!SHF)SHF=setInterval(()=>{const op=$("#qc .opts");if(!D||!D.S||D.S.phase!=="q"||!op){clearInterval(SHF);SHF=null;return}const bs=[...op.children];shuf(bs).forEach(b=>op.appendChild(b));[...op.children].forEach((b,i)=>{const l=b.querySelector("b");if(l)l.textContent=i+1})},1400)};
+const seatPick=oi=>{const S=D&&D.S;if(!S||S.phase!=="q"||S.turn!==D.me||S.elim.includes(oi)||S.picked!=null)return;if(Date.now()<S.lock){SND.fxPlay("hurt");return toast("Stunned! Wait a moment")}S.picked=oi;SND.fxPlay("click");
+  if(D.mode==="host")sAns("host",{r:S.r,oi});else tx("host",{t:"sa",r:S.r,oi})};
+const seatSkill=k=>{const S=D&&D.S;if(!S||S.phase!=="q")return;if(k==="reflect")return toast("Reflect works by itself: it bounces the next attack back");if(D.mode==="host")sUse("host",{r:S.r,k});else tx("host",{t:"su",r:S.r,k})};
+const seatRender=()=>{if(!D||!D.S||!G||G.cfg.mode!=="seat")return;const S=D.S,L=G.cfg.lives||3,ps=S.ps||[];const me=ps.find(p=>p.id===D.me);const out=me&&me.hp<=0;const q=S.q?Q[S.q]:null;const res=S.phase==="res";const myTurn=S.turn===D.me&&!res;const tn=sNm(S.turn);
+  const card=p=>{const st=p.hp<=0?"out":p.id===S.turn?(res?(S.ok?"win":S.blocked?"turn":"hit"):"turn"):"";
+    return `<div class="fighter ${st} ${p.id===D.me?"me":""}" data-fid="${esc(p.id)}" style="--hue:${avHue(p.name)}"><div class="av">${esc((p.name||"?").trim().charAt(0).toUpperCase()||"?")}</div><div class="info"><b>${esc(p.name)}${p.id===D.me?" <small>YOU</small>":""}</b><span class="fh">${p.hp>0?Array.from({length:L},(_,k)=>heart(k<p.hp)).join(""):"<em>OUT</em>"}</span><span class="fb">${p.id===S.turn&&!res&&p.hp>0?`<b class="hot">${ic("seat",14)} HOT SEAT</b>`:`${p.c} right · ${p.sk.length} skill${p.sk.length===1?"":"s"}${p.pd?` · <span style="color:var(--tomato)">${p.pd} incoming</span>`:""}`}</span></div></div>`};
+  let body;
+  if(!q)body=`<p class="fq" style="text-align:center;margin:30px 0">${ic("seat",48)}<br>Get ready… picking who goes first.</p>`;
+  else{const c=chOf(q.ch);
+    const msg=res?(S.ok?`<b class="goldtxt" style="color:#0f8a5f">${S.turn===D.me?"You got it":esc(tn)+" got it"}${S.sk?(S.turn===D.me?` and earned <b>${esc(PU[S.sk].n)}</b>`:" and earned a skill"):""}!</b>`:S.blocked?`<b class="boomtxt">${S.turn===D.me?"You":esc(tn)} ${S.oi===-1?"ran out of time":"got it wrong"}, but the shield saved the heart.</b>`:`<b class="boomtxt">${S.turn===D.me?"You":esc(tn)} ${S.oi===-1?"ran out of time":"got it wrong"}: −1 heart.</b> The answer: ${esc(q.o[0])}`)+`<p class="note" style="margin:6px 0 0">${esc(q.e)}</p>`
+      :out?`<span class="note">You're out. Watching the battle…</span>`:myTurn?`<span class="note">Your turn: answer before the timer runs out. Wrong or no answer loses a heart.</span>`:`<span class="note">${esc(tn)} is in the hot seat. Use an attack skill on them, or wait for your turn.</span>`;
+    body=`<div class="kband k-seat">${ic("seat",22)}<b>${res?"Round "+S.r:myTurn?"Your turn!":esc(tn)+"'s turn"}</b><span>${myTurn?"Only you can answer this one.":res?"":"Everyone sees the question; only "+esc(tn)+" can answer."}</span></div>
+    <div class="ghud"><b>Round ${S.r}</b><span class="tag ${c.ip?"ip":""}">${q.ch} · ${esc(c.name)}</span><b id="fsec">${S.T&&!res?Math.ceil(S.T)+"s":""}</b></div>${S.T&&!res?`<div class="timer" aria-hidden="true"><i id="ftbar"></i></div>`:""}
+    <p class="fq">${esc(q.q)}</p><div class="opts">${S.o.map((oi,k)=>{const el=S.elim.includes(oi);const cls=res&&oi===0?"right":res&&oi===S.oi?"wrong":el?"wrong elim":S.picked===oi?"picked":"";
+      return `<button class="opt sopt ${cls}" data-oi="${oi}" ${!myTurn||el||out||S.picked!=null?"disabled":""}><b>${k+1}</b><span>${el?`<s>${esc(q.o[oi])}</s>`:esc(q.o[oi])}</span></button>`}).join("")}</div><div class="fmsg">${msg}</div>`}
+  const sk=me&&me.hp>0?me.sk:[];
+  const can=k=>!res&&q&&(SEAT_OWN.includes(k)?myTurn&&!S.act[k]:SEAT_ATK.includes(k)?!myTurn&&S.turn&&S.phase==="q":false);
+  const bar=me&&me.hp>0?`<div class="pubar" id="pubar"><span class="note">Your skills:</span>${sk.length?sk.map(k=>`<button class="pu ${PU[k].atk?"atk":k==="reflect"?"refl":""}" data-a="sskill" data-k="${k}" title="${esc(PU[k].d)}" ${can(k)||k==="reflect"?"":"disabled"}>${ic(k)}${esc(PU[k].n)}</button>`).join(""):`<span class="note">none: each right answer earns one</span>`}</div>`:"";
+  const panel=`<div class="panel qcard" id="qc">${body}${bar}${D.mode==="host"?`<div class="row" style="margin-top:12px"><button class="ghost" data-a="send">End game now</button></div>`:""}</div>`;
+  $("#app").innerHTML=arenaHTML(ps,card,panel,"k-seat",S.turn?(S.turn===D.me?"Your turn":tn+"'s turn"):"Ready");sApplyFx()};
 
 let SPEC=null;
 const drawSpec=()=>{const pickEl=$("#specpick"),view=$("#specview");if(!pickEl||!D)return;const others=D.board.filter(p=>p.id!==D.me&&!p.left);
@@ -1180,6 +1268,7 @@ document.addEventListener("click",e=>{
   const hb=e.target.closest("#hist [data-a]");if(hb){const k=hb.dataset.a;if(k==="hprev")showHist(HI-1);else if(k==="hnext"){HI>=G.hist.length-1?closeHist():showHist(HI+1)}return}
   if(e.target.closest("#hist"))return;
   if(e.target.closest('[data-a="hist"]'))return showHist(G.hist.length-1);
+  const so=e.target.closest(".sopt");if(so){if(!so.disabled)seatPick(+so.dataset.oi);return}
   const fo=e.target.closest(".fopt");if(fo){if(!fo.disabled)fieldPick(+fo.dataset.oi);return}
   const o=e.target.closest(".opt");if(o&&G&&$(".qtext"))return answer(o);
   if(e.target.id==="next")return next();
@@ -1188,7 +1277,7 @@ document.addEventListener("click",e=>{
   if(act==="home")showHome();
   else if(act==="music"){SND.unlock();SND.setMusic(!S.music);drawHud()}else if(act==="sfx"){SND.unlock();SND.setFx(!S.sfx);drawHud()}
   else if(act==="setup")showSetup(a.dataset.m,a.dataset.ch?[a.dataset.ch]:null);
-  else if(act==="smode"){readSet();if(SET.mode==="study"&&a.dataset.m!=="study"){SET.pu=true;if(!SET.time)SET.time=20}SET.mode=a.dataset.m;if(SET.mode==="field"&&![3,5,7].includes(SET.lives))SET.lives=3;if(SET.mode==="marathon"&&![1,3,5,0].includes(SET.lives))SET.lives=3;drawSetup()}
+  else if(act==="smode"){readSet();if(SET.mode==="study"&&a.dataset.m!=="study"){SET.pu=true;if(!SET.time)SET.time=20}SET.mode=a.dataset.m;if((SET.mode==="field"||SET.mode==="seat")&&![3,5,7].includes(SET.lives))SET.lives=3;if(SET.mode==="marathon"&&![1,3,5,0].includes(SET.lives))SET.lives=3;drawSetup()}
   else if(act==="sch"){readSet();const c=a.dataset.ch;SET.chs=SET.chs.includes(c)?SET.chs.filter(x=>x!==c):[...SET.chs,c].sort();drawSetup()}
   else if(act==="spre"){readSet();SET.chs=a.dataset.p==="all"?CH.map(c=>c.id):a.dataset.p==="ip"?["A","B","C","D"]:["E","F","G","H"];drawSetup()}
   else if(act==="sn"){readSet();SET.n=+a.dataset.n;drawSetup()}else if(act==="sdiff"){readSet();SET.diff=a.dataset.n;drawSetup()}else if(act==="pu"){usePU(+a.dataset.i)}else if(act==="atkgo"){if(G&&G.picking!=null)fireAtk(G.picking,a.dataset.id)}else if(act==="atkcancel"){if(G){G.picking=null;drawPU()}}else if(act==="slives"){readSet();SET.lives=+a.dataset.n;drawSetup()}else if(act==="stime"){const tm0=$("#stime");if(tm0)tm0.value="";readSet();SET.time=+a.dataset.n;const tm=$("#stime");if(tm)tm.value="";drawSetup()}
@@ -1196,7 +1285,8 @@ document.addEventListener("click",e=>{
   else if(act==="solostudy"){leaveRoom();D=null;startGame({mode:"study",chs:[a.dataset.ch],n:0,lives:0,time:0,diff:"normal",pu:false,weighted:false},0)}
   else if(act==="host")hostRoom();else if(act==="join")joinRoom();else if(act==="start")hostStart();else if(act==="endnow")endGame();else if(act==="lch"){if(D&&D.mode==="host"&&!D.started){const id=a.dataset.ch;const cur=D.cfg.chs;setChs(cur.includes(id)?cur.filter(x=>x!==id):[...cur,id].sort())}}
   else if(act==="lpre"){if(D&&D.mode==="host"&&!D.started){const p=a.dataset.p;setChs(CH.filter(c=>p==="all"||(p==="ip")===!!c.ip).map(c=>c.id))}}
-  else if(act==="lmode"||act==="qmode"){if(D&&D.mode==="host"&&!D.started){D.cfg=quickCfg(a.dataset.m);pushLobby();if(act==="qmode")hostStart()}}else if(act==="frev"){if(D&&D.F){D.F.rvAsk=a.dataset.id;fieldRender()}}
+  else if(act==="lmode"||act==="qmode"){if(D&&D.mode==="host"&&!D.started){D.cfg=quickCfg(a.dataset.m);pushLobby();if(act==="qmode")hostStart()}}else if(act==="sskill"){seatSkill(a.dataset.k)}else if(act==="send"){if(D&&D.mode==="host"&&D.SP&&confirm("End the game now? Current standings become final."))sEnd()}
+  else if(act==="frev"){if(D&&D.F){D.F.rvAsk=a.dataset.id;fieldRender()}}
   else if(act==="frevyes"){if(D&&D.F){D.F.rvAsk=null;if(D.mode==="host")fRevive("host",a.dataset.id);else tx("host",{t:"bf_v",tg:a.dataset.id})}}
   else if(act==="frevno"||act==="frevhide"){if(D&&D.F){D.F.rvAsk=null;D.F.rvHide=true;fieldRender()}}
   else if(act==="frevshow"){if(D&&D.F){D.F.rvHide=false;fieldRender()}}else if(act==="fend"){if(D&&D.mode==="host"&&D.FP&&confirm("End the battle now? Current standings become final."))fEnd()}
@@ -1220,6 +1310,7 @@ document.addEventListener("click",e=>{
 const soloResultsOrLeave=()=>{if(D&&D.mode!=="solo"&&!D.offline){G.done=true;finishSelf()}else soloResults()};
 document.addEventListener("keydown",e=>{const nd=e.target.closest&&e.target.closest(".node");if(nd&&(e.key==="Enter"||e.key===" ")){e.preventDefault();return showChapter(nd.dataset.ch)}
   if($("#hist")){if(e.key==="Escape"){e.preventDefault();closeHist()}else if(e.key==="ArrowLeft"){e.preventDefault();showHist(HI-1)}else if(e.key==="ArrowRight"){e.preventDefault();HI>=G.hist.length-1?closeHist():showHist(HI+1)}return}
+  if(D&&D.S&&G&&G.cfg.mode==="seat"&&/^[1-4]$/.test(e.key)&&e.target.tagName!=="INPUT"){const b=document.querySelectorAll(".sopt")[+e.key-1];if(b&&!b.disabled){e.preventDefault();seatPick(+b.dataset.oi)}return}
   if(D&&D.F&&G&&G.cfg.mode==="field"&&/^[1-4]$/.test(e.key)&&e.target.tagName!=="INPUT"){const b=document.querySelectorAll(".fopt")[+e.key-1];if(b&&!b.disabled){e.preventDefault();fieldPick(+b.dataset.oi)}return}
   if(!G||!$(".qtext")||e.target.tagName==="INPUT")return;
   if(!G.answered&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b){e.preventDefault();answer(b)}}

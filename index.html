@@ -30,8 +30,14 @@ header.hud{background:var(--cobalt);color:#fff;padding:12px 0 14px}
 .snd button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 .by{font-size:12px;opacity:.85;margin-top:2px;letter-spacing:.02em}
 .volp{display:flex;gap:18px;flex-wrap:wrap;padding-top:10px;color:#fff;font-weight:600;font-size:14px}.volp[hidden]{display:none}.volp label{display:flex;align-items:center;gap:10px}.volp input{width:160px;accent-color:#ffc21a}.trkbox{display:flex;align-items:center;gap:8px}.skipbtn{background:none;border:2px solid #fff;color:#fff;border-radius:10px;padding:4px 10px;font:700 13px Rubik,system-ui,sans-serif;cursor:pointer}
-.lbtabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lbme{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;margin:6px 0 12px}.lbme span{flex:1 1 260px}.lbme input{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid var(--gold);background:#0c0f30;color:#fff;font:inherit;width:170px}
-.lblist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lblist li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14)}.lblist li.me{border-color:var(--gold);background:rgba(255,200,60,.14)}.lblist li:nth-child(-n+3):not(.lbmsg){border-color:rgba(255,215,90,.55)}
+.bklist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.bklist li{position:relative;display:flex;gap:14px;padding:14px 44px 14px 14px;border-radius:16px;background:#fff;border:2px solid var(--fl,#d9def5);border-left-width:8px}
+.bklist li.tamed{opacity:.72}.bkbadge{flex:0 0 64px;text-align:center;color:var(--fl)}.bkbadge b{display:block;font-size:30px;line-height:1}.bkbadge small{display:block;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.bkbody{flex:1;min-width:0}.bkq{font-weight:700;margin:6px 0}.bka{margin:4px 0;color:#0f7a52;font-weight:600}.bkw{margin:4px 0;color:#c8344f}.bke{margin:4px 0}.bkm{margin:6px 0 0;font-size:13.5px;opacity:.9}
+.bkdots{display:inline-flex;gap:4px;vertical-align:middle}.bkdots i{width:10px;height:10px;border-radius:50%;border:2px solid #0f9b6e}.bkdots i.on{background:#0f9b6e}
+.bkx{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:0;padding:0;border-radius:10px;border:2px solid #d9def5;background:#fff;color:#4a5080;font-size:20px;cursor:pointer}.bkx:hover{border-color:#d6284b;color:#d6284b}
+.fl1{color:#2f6fdb;font-weight:700}.fl2{color:#0f9b6e;font-weight:700}.fl3{color:#b88400;font-weight:700}.fl4{color:#d9621a;font-weight:700}.fl5{color:#d6284b;font-weight:700}
+.lbtabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lbme{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f3f5ff;border:2px solid #d9def5;border-radius:14px;padding:10px 12px;margin:6px 0 12px}.lbme span{flex:1 1 260px}.lbme input{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #c9cff0;background:#fff;color:inherit;font:inherit;width:170px}
+.lblist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lblist li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#f7f8ff;border:2px solid #dfe3f7}.lblist li.me{border-color:var(--gold);background:#fff6d6}.lblist li:nth-child(-n+3):not(.lbmsg){border-color:#f0c84a}
 .lbrank{width:36px;text-align:center;font-weight:800;font-size:20px}.lbn{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}.lbn small,.lbv small{display:block;font-weight:500;font-size:12.5px;opacity:.75}.lbv{text-align:right;font-weight:800;font-size:22px}.lblist li.lbmsg{justify-content:center;opacity:.85;font-style:italic}
 .cloudp{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:10px;color:#fff;font-size:14px}.cloudp[hidden]{display:none}.cloudp span{flex:1 1 320px}
 .credit{color:var(--mute);font-size:13px;text-align:center;padding:16px 0 28px}
@@ -481,12 +487,23 @@ const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j
 const KEY="ppis-quest-v2";
 let S={xp:0,m:{},miss:{},badges:[],name:"",day:"",streak:0,answered:0,music:true,sfx:true,mv:70,fv:80,qset:"v2"};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!S.bank||typeof S.bank!=="object"){S.bank={};const n0=Date.now();for(const k of Object.keys(S.miss||{}))S.bank[k]={w:1,c:0,s:0,t:n0,f:n0,p:-1}}
 const CL={user:null,ready:false,st:"loading",last:0,fb:null,pushT:null,lastPull:0};
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{saveLocal();if(CL.user)cloudPush()};
 const touchDay=()=>{const t=new Date().toISOString().slice(0,10);if(S.day===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.day===y?S.streak+1:1;S.day=t};
 const rankOf=xp=>{let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});return i};
 const lvl=q=>S.m[q]||0;
+/* ---------- MISTAKE BANK: every miss in every mode, with a fail level ---------- */
+const FL=[null,{n:"Slip",c:"#2f6fdb"},{n:"Shaky",c:"#0f9b6e"},{n:"Trouble",c:"#b88400"},{n:"Nemesis",c:"#d9621a"},{n:"Boss",c:"#d6284b"}];
+const TAME=3;
+const failLv=b=>{const w=b.w||0;return w>=8?5:w>=5?4:w>=3?3:w>=2?2:1};
+const tamed=b=>(b.s||0)>=TAME;
+const bankRecord=(id,ok,pick)=>{if(!id||!Q[id])return null;let b=S.bank[id];
+  if(ok){if(!b)return null;b.c=(b.c||0)+1;b.s=(b.s||0)+1;if(b.s===TAME)setTimeout(()=>toast(`Tamed! "${Q[id].q.slice(0,40)}…" — ${TAME} right in a row`),400);return b}
+  const before=b?failLv(b):0;if(!b)b=S.bank[id]={w:0,c:0,s:0,f:Date.now()};b.w=(b.w||0)+1;b.s=0;b.t=Date.now();b.p=pick==null?-1:pick;
+  const lv=failLv(b);if(lv>before&&lv>=2)setTimeout(()=>toast(`Mistake bank: fail level ${lv} · ${FL[lv].n} (missed ×${b.w})`),400);return b};
+const bankActive=()=>Object.entries(S.bank).filter(([k,b])=>Q[k]&&!tamed(b));
 const chStats=ids=>{const m=ids.filter(q=>lvl(q)>=NEED).length;return{m,t:ids.length,p:ids.length?m/ids.length:0}};
 const poolOf=chs=>chs.flatMap(c=>QBY[c]).filter(inSet);
 const DIFF={easy:{name:"Easy",keep:["easy","medium"],opts:3,mult:.8,desc:"Easier questions, 3 options each"},normal:{name:"Normal",keep:["easy","medium","hard"],opts:4,mult:1,desc:"All questions, 4 options"},hard:{name:"Hard",keep:["medium","hard"],opts:4,mult:1.25,desc:"Tougher scenario questions, 4 options, 1.25× points"}};
@@ -496,7 +513,7 @@ const PUKEYS=Object.keys(PU);
 const ATK={squeeze:{n:"Time squeeze",d:"Halve a friend's remaining time (no timer? they get 8 s)",atk:1},fog:{n:"Fog",d:"Blur a friend's answers for 4 seconds",atk:1},flip:{n:"Mirror",d:"Show a friend's question and answers back-to-front",atk:1},
   stun:{n:"Stun",d:"Lock a friend's answers for 3 seconds",atk:1},shuffle:{n:"Shuffle",d:"A friend's answers keep swapping places",atk:1},drain:{n:"Point drain",d:"Steal half the points from a friend's next correct answer",atk:1}};
 const ATKKEYS=Object.keys(ATK);Object.assign(PU,ATK,{reflect:{n:"Reflect",d:"Works by itself: bounces the next attack back at the sender"},pass:{n:"Pass",d:"Throw the question to the next player: they have to answer it"}});
-const ICON={trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4"/><path d="M12 14v4M8 21h8"/>',fifty:'<path d="M3 4h8v16H3z"/><path d="M13 4h8v16h-8z"/><path d="M14 19L20 5"/>',
+const ICON={bank:'<path d="M3 9l9-5 9 5z"/><path d="M5 11v7M10 11v7M14 11v7M19 11v7M3 21h18"/>',trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4"/><path d="M12 14v4M8 21h8"/>',fifty:'<path d="M3 4h8v16H3z"/><path d="M13 4h8v16h-8z"/><path d="M14 19L20 5"/>',
   double:'<path d="M3 8c0-3 6-3 6 0 0 3-6 6-6 9h6"/><path d="M13 9l7 9M20 9l-7 9"/>',
   freeze:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
   shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
@@ -752,6 +769,7 @@ const showHome=(prefill)=>{leaveRoom();clearT();G=null;QSET=S.qset||"v2";drawHud
    <button class="act field" data-a="setup" data-m="field"><b>${mic("field",22)} Battlefield</b><span>Live with friends: same question for everyone at once. First right answer bombs the rest.</span></button>
    <button class="act hotseat" data-a="setup" data-m="seat"><b>${mic("seat",22)} Hot Seat</b><span>Live with friends: take turns answering. Miss and you lose a heart. Skills to save yourself or sabotage.</span></button>
    <button class="act mara" data-a="setup" data-m="marathon"><b>${mic("marathon",22)} Marathon</b><span>Endless questions with lives. Last one standing.</span></button>
+   <button class="act bankcard" data-a="bank"><b>${ic("bank",22)} Mistake bank · ${Object.keys(S.bank).filter(k=>Q[k]).length}</b><span>${bankSummary()}</span></button>
    <button class="act lbcard" data-a="board"><b>${ic("trophy",22)} Leaderboard</b><span>See how you rank against everyone: XP, questions mastered, streaks.</span></button>
    <button class="act" data-a="missed" ${Object.keys(S.miss).length?"":"disabled style=\"opacity:.55;cursor:default\""}><b>${ic("missed",22)} Missed questions · ${Object.keys(S.miss).length}</b><span>${Object.keys(S.miss).length?"Drill the questions you got wrong. Correct answers clear them.":"Questions you get wrong will be saved here"}</span></button>
   </div>${Object.keys(S.miss).length?`<p class="note" style="margin:-8px 0 14px"><button class="back" data-a="misslist" style="padding:0;min-height:0;text-decoration:underline">See all ${Object.keys(S.miss).length} missed questions with answers</button></p>`:""}
@@ -759,7 +777,7 @@ const showHome=(prefill)=>{leaveRoom();clearT();G=null;QSET=S.qset||"v2";drawHud
   <span class="note" style="flex-basis:100%">Got a challenge code instead? <button class="back" data-a="codeplay" style="padding:0;min-height:0;text-decoration:underline">Play a challenge code</button></span></div>
   <div id="dstatus"></div>
   <h2 class="sec">Badges</h2><div class="shelf">${BADGES.map(b=>`<span class="badge ${S.badges.includes(b[0])?"on":""}" title="${esc(b[2])}">${star(S.badges.includes(b[0]),16)} ${esc(b[1])}</span>`).join("")}</div>
-  <footer>Progress and mastery are saved in this browser. Questions come from your PPIS tutorials, backed by the lectures. Music starts after your first tap.</footer></div>`;if(prefill)setTimeout(()=>$("#jname").focus(),0)};
+  <footer>Progress is saved in this browser, and to your Google account when you sign in. Questions come from your PPIS tutorials, backed by the lectures. Music starts after your first tap.</footer></div>`;if(prefill)setTimeout(()=>$("#jname").focus(),0)};
 addEventListener("resize",()=>{if(wideNow!==null&&$("#mapbox")&&(innerWidth>=640)!==wideNow){wideNow=innerWidth>=640;$("#mapbox").innerHTML=mapSVG(wideNow)}});
 
 /* ---------- CHAPTER PAGE ---------- */
@@ -816,7 +834,7 @@ const cfgText=c=>{const ch=c.chs.length===8?"all chapters":c.chs.length===4&&c.c
 let G=null,TMR=null,SHF=null;const clearT=()=>{if(TMR){clearInterval(TMR);TMR=null}if(SHF){clearInterval(SHF);SHF=null}};
 const cycler=(ids,r)=>({list:shuf(ids,r),k:0,next(){if(this.k>=this.list.length){this.list=shuf(ids,r);this.k=0}return this.list[this.k++]}});
 const startGame=(cfg,seed)=>{clearT();touchDay();QSET=cfg.qset||S.qset||"v2";const base={hist:[],cfg,i:0,pts:0,c:0,a:0,streak:0,best:0,wrong:[],xp:0,lives:cfg.lives||0,out:false,done:false,pu:cfg.pu?[rollPU()]:[],pend:[],act:{}};
-  if(cfg.mode==="study"&&cfg.missed){const ids=Object.keys(S.miss).filter(q=>Q[q]);G={...base,ids,loc:null,queue:shuf(ids),review:false,startM:0}}
+  if(cfg.mode==="study"&&cfg.missed){const ids=(cfg.bankIds||Object.keys(S.miss)).filter(q=>Q[q]);G={...base,ids,loc:null,queue:shuf(ids),review:false,startM:0}}
   else if(cfg.mode==="study"){const ids=poolOf(cfg.chs);const roomS=D&&D.mode!=="solo"&&!D.offline;G={...base,ids,loc:roomS?{}:null};const un=shuf(ids.filter(q=>glv(q)<NEED));G.queue=un.length?un:shuf(ids);G.review=!un.length;G.startM=masteredNow()}
   else{const r=rng(seed);const dp=ids=>diffPool(ids,cfg.diff);const ip=dp(poolOf(cfg.chs.filter(isIP))),ot=dp(poolOf(cfg.chs.filter(c=>!isIP(c))));const all=dp(poolOf(cfg.chs));
     G={...base,r,seq:[],ord:[]};
@@ -829,13 +847,13 @@ const startGame=(cfg,seed)=>{clearT();touchDay();QSET=cfg.qset||S.qset||"v2";con
   SND.setIntensity(0,0);SND.play(cfg.mode==="study"?"study":cfg.mode==="battle"?"battle":"marathon");if(cfg.mode!=="study")SND.jingle("start");
   sendProg();ask()};
 const curQ=()=>{if(G.cfg.mode==="study")return{id:G.queue[0],ord:G.curOrd||(G.curOrd=shuf([0,1,2,3]))};if(G.cfg.mode==="marathon")while(G.seq.length<=G.i)G.gen();return{id:G.seq[G.i],ord:G.ord[G.i]}};
-const glv=q=>G&&G.loc?(G.loc[q]||0):lvl(q);const masteredNow=()=>G.cfg.missed?G.ids.filter(q=>!S.miss[q]).length:G.ids.filter(q=>glv(q)>=NEED).length;
+const glv=q=>G&&G.loc?(G.loc[q]||0):lvl(q);const masteredNow=()=>G.cfg.bankIds?G.ids.filter(q=>G.clr&&G.clr.has(q)).length:G.cfg.missed?G.ids.filter(q=>!S.miss[q]).length:G.ids.filter(q=>glv(q)>=NEED).length;
 const ask=()=>{clearT();$("#hist")?.remove();const m=G.cfg.mode;
   if(m==="study"&&!G.queue.length)return finishSelf();if(m==="battle"&&G.i>=G.cfg.n)return finishSelf();if(m==="marathon"&&G.out)return finishSelf();
   if(m==="battle"){const p=G.i/G.cfg.n;SND.setIntensity(p<.25?0:p<.5?1:p<.8?2:3,G.cfg.n-G.i<=3&&G.cfg.n>=6?1:0)}else if(m==="marathon"){SND.setIntensity(G.cfg.lives&&G.lives===1?3:Math.min(3,Math.floor(G.i/5)),G.i>=20?1:0)}
   const {id,ord}=curQ();const q=Q[id],c=chOf(q.ch);G.answered=false;G.t0=performance.now();G.act={};G.tries=0;const room=D&&D.mode!=="solo";
   const shown=DIFF[G.cfg.diff||"normal"].opts===3?(()=>{const w=ord.filter(x=>x!==0);const drop=w[w.length-1];return ord.filter(x=>x!==drop)})():ord;
-  const top=m==="study"&&G.cfg.missed?`<span class="note"><b>Missed questions</b> · ${masteredNow()}/${G.ids.length} cleared</span><span></span>`:m==="study"?`<span class="note"><b>${G.review?"Review":"Mastery"}</b> · ${masteredNow()}/${G.ids.length} mastered</span><span class="pips" title="Correct in a row for this question">${Array.from({length:NEED},(_,k)=>`<i class="${k<glv(id)?"on":""}"></i>`).join("")}</span>`
+  const top=m==="study"&&G.cfg.missed?`<span class="note"><b>${G.cfg.bankIds?"Mistake bank drill":"Missed questions"}</b> · ${masteredNow()}/${G.ids.length} ${G.cfg.bankIds?"answered right":"cleared"}</span><span></span>`:m==="study"?`<span class="note"><b>${G.review?"Review":"Mastery"}</b> · ${masteredNow()}/${G.ids.length} mastered</span><span class="pips" title="Correct in a row for this question">${Array.from({length:NEED},(_,k)=>`<i class="${k<glv(id)?"on":""}"></i>`).join("")}</span>`
     :m==="marathon"?`<div class="hearts" aria-label="${G.cfg.lives?G.lives+" lives":"endless"}">${G.cfg.lives?Array.from({length:G.cfg.lives},(_,k)=>heart(k<G.lives)).join(""):heart(true)+"<b>∞</b>"}</div><b class="ptsnow">${G.pts} pts</b>`:`<b class="ptsnow">${G.pts} pts</b>`;
   $("#app").innerHTML=`<div class="wrap"><button class="back" data-a="quit">← ${room?"Leave room":"Quit"}</button>
   <div class="${room?"ggrid":""}"><div class="panel qcard" id="qc"><div class="ghud">${top}<span class="tag ${c.ip?"ip":""}">${q.ch} · ${esc(c.name)}</span><span class="combo" id="combo">${G.streak>=2?G.streak+" in a row":""}</span></div>
@@ -872,10 +890,12 @@ const answer=btn=>{if(btn&&G&&G.lock&&Date.now()<G.lock){SND.fxPlay("hurt");retu
   G.answered=true;clearT();const shield=!ok&&G.act.shield;
   G.hist.push({id,shown:[...document.querySelectorAll("#qc .opt")].map(b=>+b.dataset.oi),pick:G.lastPick});const hw=$("#hnavw");if(hw)hw.innerHTML=hBtn();
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.oi==="0")b.classList.add("right")});
-  G.a++;S.answered++;let gain=0,detail="";
+  G.a++;S.answered++;let gain=0,detail="";const bk=bankRecord(id,ok,G.lastPick);
   if(!ok&&!G.cfg.missed){S.miss[id]=1}
   if(ok){G.c++;G.streak++;G.best=Math.max(G.best,G.streak);if(G.streak>=10)award("fire");if(G.cfg.pu&&G.streak%3===0&&G.pu.length<3){const k=rollPU();G.pu.push(k);setTimeout(()=>toast(`Power-up earned: ${PU[k].n}`),300)}}else{if(!shield)G.streak=0;G.wrong.push(id);if(btn)btn.classList.add("wrong")}
-  if(m==="study"&&G.cfg.missed){G.queue.shift();G.curOrd=null;gain=5;if(ok){delete S.miss[id];detail="Cleared from your missed questions."}else{G.queue.splice(Math.min(G.queue.length,2+Math.floor(Math.random()*2)),0,id);detail="Still on your list: it will come back soon."}}
+  if(m==="study"&&G.cfg.missed){G.queue.shift();G.curOrd=null;gain=5;const BK=G.cfg.bankIds;
+    if(ok){delete S.miss[id];if(BK){(G.clr||(G.clr=new Set)).add(id);detail=bk?(tamed(bk)?`Tamed! ${TAME} right in a row since your last miss.`:`Right! ${bk.s}/${TAME} in a row to tame it. (Missed ×${bk.w} so far.)`):"Right!"}else detail="Cleared from your missed questions."}
+    else{G.queue.splice(Math.min(G.queue.length,2+Math.floor(Math.random()*2)),0,id);detail=BK&&bk?`Missed ×${bk.w} now · fail level ${failLv(bk)} ${FL[failLv(bk)].n}. It will come back soon.`:"Still on your list: it will come back soon."}}
   else if(m==="study"){const L=glv(id);G.queue.shift();G.curOrd=null;const setL=v=>{if(G.loc){G.loc[id]=v;if(v===0||v>lvl(id))S.m[id]=Math.min(v,NEED)}else S.m[id]=v};
     if(ok){const nv=Math.min(NEED,L+1);setL(nv);gain=5;if(nv<NEED&&!G.review)G.queue.splice(Math.min(G.queue.length,4+Math.floor(Math.random()*3)),0,id);else if(G.review)G.queue.push(id);
       if(nv>=NEED)delete S.miss[id];detail=nv>=NEED?"Mastered! This one is done.":`${nv}/${NEED} correct in a row: it will come back once more.`}
@@ -932,7 +952,7 @@ const finishSelf=()=>{clearT();$("#hist")?.remove();G.done=true;checkBadges();se
   if(G.cfg.mode==="study")SND.jingle("mastered");else if(G.cfg.mode==="marathon")SND.jingle("gameover")};
 const reviewList=()=>G&&G.wrong.length?`<h3 style="font-size:21px;margin:20px 0 0">Learn from these</h3><ol class="review">${[...new Set(G.wrong)].slice(-15).map(id=>`<li><b>${esc(Q[id].q)}</b><br>${esc(Q[id].o[0])}. <span class="note">${esc(Q[id].e)}</span></li>`).join("")}</ol>`:"";
 const soloResults=()=>{const m=G.cfg.mode;SND.play("results");if(m!=="study")setTimeout(soloFinale,300);
-  const title=m==="study"&&G.cfg.missed?(G.queue.length?"Progress saved":"All missed questions cleared!"):m==="study"?(G.queue.length?"Session saved":"Chapter mastered!"):m==="marathon"?"Marathon over":"Battle complete";
+  const title=m==="study"&&G.cfg.bankIds?(G.queue.length?"Progress saved":"Bank drill complete!"):m==="study"&&G.cfg.missed?(G.queue.length?"Progress saved":"All missed questions cleared!"):m==="study"?(G.queue.length?"Session saved":"Chapter mastered!"):m==="marathon"?"Marathon over":"Battle complete";
   if(m==="study"&&!G.queue.length)SND.jingle("mastered");
   const t=D&&D.offline?D.target:null;
   $("#app").innerHTML=`<div class="wrap"><div class="panel"><h2 style="font-size:clamp(28px,5vw,40px);margin:0">${title}</h2>
@@ -940,7 +960,7 @@ const soloResults=()=>{const m=G.cfg.mode;SND.play("results");if(m!=="study")set
   <p style="margin:0">${m==="study"?(G.cfg.missed?"cleared · ":`mastered (+${masteredNow()-G.startM} this session) · `):""}${G.c}/${G.a} correct · best streak ${G.best} · +${G.xp} XP</p>
   ${D&&D.offline?`<div class="status">${t==null?`Challenge code <b>${esc(D.code)}</b>: send it with your score <b>${G.pts}</b>.`:G.pts>t?`You beat their ${t}!`:G.pts<t?`They win (${t}).`:"Dead heat!"}</div>`:""}
   ${reviewList()}
-  <div class="row">${m!=="study"?`<button class="ghost" data-a="solofx">Replay finale</button>`:""}${G.cfg.missed?(Object.keys(S.miss).length?`<button class="go green" data-a="missed">Keep drilling (${Object.keys(S.miss).length} left)</button>`:""):m==="study"?(G.queue.length?`<button class="go green" data-a="again">Keep studying</button>`:`<button class="go green" data-a="again">Review again</button>`):`<button class="go" data-a="again">Play again</button>`}<button class="ghost" data-a="home">Back to map</button></div></div></div>`;scrollTo(0,0)};
+  <div class="row">${m!=="study"?`<button class="ghost" data-a="solofx">Replay finale</button>`:""}${G.cfg.bankIds?`<button class="go green" data-a="again">Drill again</button><button class="ghost" data-a="bank">Mistake bank</button>`:G.cfg.missed?(Object.keys(S.miss).length?`<button class="go green" data-a="missed">Keep drilling (${Object.keys(S.miss).length} left)</button>`:""):m==="study"?(G.queue.length?`<button class="go green" data-a="again">Keep studying</button>`:`<button class="go green" data-a="again">Review again</button>`):`<button class="go" data-a="again">Play again</button>`}<button class="ghost" data-a="home">Back to map</button></div></div></div>`;scrollTo(0,0)};
 
 const soloFinale=()=>{if(!G)return;const acc=G.a?G.c/G.a:0;const nm=S.name||"You";const st=`${G.pts} pts · ${G.c}/${G.a} correct`;
   if(D&&D.offline&&D.target!=null){return G.pts>=D.target?celebrate("win",{me:nm,winner:nm,losers:["Challenger"],loser:"your challenger",margin:G.pts-D.target,flawless:acc===1,stat:st}):celebrate("lose",{me:nm,winner:"Your challenger",margin:D.target-G.pts,stat:st})}
@@ -1134,7 +1154,7 @@ const fR=m=>{if(!D||!D.F||m.r!==D.F.r)return;Object.assign(D.F,{phase:"res",win:
   m.blk.forEach(id=>setTimeout(()=>{const c=fCard(id);if(c){c.classList.remove("shieldfx");void c.offsetWidth;c.classList.add("shieldfx")}if(id===D.me){SND.fxPlay("reflect");toast("Your shield blocked the hit!")}},800));
   m.heal.forEach(id=>setTimeout(()=>{const c=fCard(id);if(c){const h=document.createElement("i");h.className="hpop";h.innerHTML=`+1 ${ic("heart",20)}`;c.appendChild(h);setTimeout(()=>h.remove(),1400)}if(id===D.me){SND.fxPlay("reflect");toast(m.k==="steal"?`You stole a heart from ${m.steal.vn}!`:"Golden! You got a heart back")}},m.k==="steal"?900:300));
   if(hitMe){const me=m.ps.find(p=>p.id===D.me);setTimeout(()=>toast(me&&me.hp<=0?"You're out! Keep watching.":m.k==="show"?"Wrong in the showdown: -1 heart":m.k==="steal"?`${m.wn} stole one of your hearts`:`${m.wn}'s ${m.k==="mega"?"mega bomb":"bomb"} hit you: -${nb} heart${nb>1?"s":""}`),900)}};
-const fieldPick=oi=>{const F=D&&D.F;if(!F||F.phase!=="q"||F.mine!=null||F.elim[oi])return;const me=F.ps.find(p=>p.id===D.me);if(!me||me.hp<=0)return;F.mine=oi;if(G)G.a++;SND.fxPlay("click");fieldRender();
+const fieldPick=oi=>{const F=D&&D.F;if(!F||F.phase!=="q"||F.mine!=null||F.elim[oi])return;const me=F.ps.find(p=>p.id===D.me);if(!me||me.hp<=0)return;F.mine=oi;if(G)G.a++;bankRecord(F.q,oi===0,oi);save();SND.fxPlay("click");fieldRender();
   if(D.mode==="host")fAns("host",{r:F.r,oi});else tx("host",{t:"bf_a",r:F.r,oi})};
 const avHue=s=>Math.abs([...String(s)].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%360;
 const fieldRender=()=>{if(!D||!D.F||!G||G.cfg.mode!=="field")return;const F=D.F,L=G.cfg.lives||3;const me=F.ps.find(p=>p.id===D.me);const out=me&&me.hp<=0;const q=F.q?Q[F.q]:null;const res=F.phase==="res"||F.phase==="last";
@@ -1231,7 +1251,7 @@ const sFx=(k,by)=>{const S=D.S;if(!S||S.phase!=="q")return;const tgt=S.turn===D.
   if(k==="flip")S.flip=true;if(k==="shuffle")S.shuf=true;if(k==="squeeze")S.sq=true;sApplyFx();fxParts(k,k==="fog"?4000:k==="stun"?3000:0)};
 const sApplyFx=()=>{const S=D.S,o=$("#qc .opts"),qc=$("#qc");if(!o||!qc||S.phase!=="q")return;if(S.flip)qc.classList.add("flip");if(Date.now()<S.fogT)o.classList.add("fog");if(Date.now()<S.lock)o.classList.add("stun");
   if(S.shuf&&!SHF)SHF=setInterval(()=>{const op=$("#qc .opts");if(!D||!D.S||D.S.phase!=="q"||!op){clearInterval(SHF);SHF=null;return}const bs=[...op.children];shuf(bs).forEach(b=>op.appendChild(b));[...op.children].forEach((b,i)=>{const l=b.querySelector("b");if(l)l.textContent=i+1})},1400)};
-const seatPick=oi=>{const S=D&&D.S;if(!S||S.phase!=="q"||S.turn!==D.me||S.elim.includes(oi)||S.picked!=null)return;if(Date.now()<S.lock){SND.fxPlay("hurt");return toast("Stunned! Wait a moment")}S.picked=oi;SND.fxPlay("click");
+const seatPick=oi=>{const S=D&&D.S;if(!S||S.phase!=="q"||S.turn!==D.me||S.elim.includes(oi)||S.picked!=null)return;if(Date.now()<S.lock){SND.fxPlay("hurt");return toast("Stunned! Wait a moment")}S.picked=oi;if(S.bkr!==S.r){S.bkr=S.r;bankRecord(S.q,oi===0,oi);save()}SND.fxPlay("click");
   if(D.mode==="host")sAns("host",{r:S.r,oi});else tx("host",{t:"sa",r:S.r,oi})};
 const seatSkill=k=>{const S=D&&D.S;if(!S||S.phase!=="q")return;if(k==="reflect")return toast("Reflect works by itself: it bounces the next attack back");if(D.mode==="host")sUse("host",{r:S.r,k});else tx("host",{t:"su",r:S.r,k})};
 const seatRender=()=>{if(!D||!D.S||!G||G.cfg.mode!=="seat")return;const S=D.S,L=G.cfg.lives||3,ps=S.ps||[];const me=ps.find(p=>p.id===D.me);const out=me&&me.hp<=0;const q=S.q?Q[S.q]:null;const res=S.phase==="res";const myTurn=S.turn===D.me&&!res;const tn=sNm(S.turn);
@@ -1255,14 +1275,17 @@ const seatRender=()=>{if(!D||!D.S||!G||G.cfg.mode!=="seat")return;const S=D.S,L=
 /* ---------- CLOUD SAVE (Google sign-in + Firebase Realtime Database) ---------- */
 const FB_CFG={apiKey:"AIzaSyDAN-V_7UUAakNWsY3JUkoLOgbroBzOuGs",authDomain:"ppis-quest.firebaseapp.com",databaseURL:"https://ppis-quest-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ppis-quest",storageBucket:"ppis-quest.firebasestorage.app",messagingSenderId:"664446600582",appId:"1:664446600582:web:c992dc41541b45f4b1d807"};
 const FBU=m=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}.js`;
-const SYNC_KEYS=["xp","m","miss","badges","name","day","streak","answered","qset","lbHide"];
+const SYNC_KEYS=["xp","m","miss","badges","name","day","streak","answered","qset","lbHide","bank"];
 const pack=()=>{const o={};SYNC_KEYS.forEach(k=>o[k]=S[k]);return o};
 const mergeSave=(a,b)=>{const o={...a};o.xp=Math.max(a.xp||0,b.xp||0);o.answered=Math.max(a.answered||0,b.answered||0);
   o.m={...(b.m||{})};for(const[k,v]of Object.entries(a.m||{}))o.m[k]=Math.max(v||0,o.m[k]||0);
   o.miss={...(b.miss||{}),...(a.miss||{})};for(const k of Object.keys(o.miss))if((o.m[k]||0)>=NEED)delete o.miss[k];
   o.badges=[...new Set([...(a.badges||[]),...(b.badges||[])])];
   if((b.day||"")>(a.day||"")){o.day=b.day;o.streak=b.streak||0}else if(b.day===a.day)o.streak=Math.max(a.streak||0,b.streak||0);
-  o.name=a.name||b.name||"";o.qset=a.qset||b.qset||"v2";if(o.lbHide===undefined&&b.lbHide!==undefined)o.lbHide=b.lbHide;return o};
+  o.name=a.name||b.name||"";o.qset=a.qset||b.qset||"v2";if(o.lbHide===undefined&&b.lbHide!==undefined)o.lbHide=b.lbHide;
+  o.bank={...(b.bank||{})};for(const[k,x]of Object.entries(a.bank||{})){const y=o.bank[k];if(!y){o.bank[k]=x;continue}const nw=(x.t||0)>=(y.t||0)?x:y;
+    o.bank[k]={w:Math.max(x.w||0,y.w||0),c:Math.max(x.c||0,y.c||0),f:Math.min(x.f||x.t||0,y.f||y.t||0),t:nw.t||0,p:nw.p??-1,s:(x.t||0)===(y.t||0)?Math.max(x.s||0,y.s||0):(nw.s||0)}}
+  return o};
 const cloudRef=()=>CL.fb.Dm.ref(CL.fb.db,"saves/"+CL.user.uid);
 const cloudPush=now=>{if(!CL.user||!CL.fb)return Promise.resolve();clearTimeout(CL.pushT);
   const go=async()=>{try{await CL.fb.Dm.set(cloudRef(),{d:JSON.stringify(pack()),t:Date.now()});await lbPush();CL.st="ok";CL.last=Date.now()}catch(e){CL.st="err"}drawCloud()};
@@ -1325,6 +1348,33 @@ const lbLoad=async()=>{const box=$("#lblist");if(!box)return;
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&CL.user&&Date.now()-CL.lastPull>20000)cloudPull()});
 addEventListener("pagehide",()=>{if(CL.user&&CL.pushT)cloudPush(true)});
 
+/* ---------- MISTAKE BANK SCREEN ---------- */
+const BKV={f:"active",sort:"worst"};
+const ago=ts=>{if(!ts)return"";const s=(Date.now()-ts)/1000;return s<90?"just now":s<5400?Math.round(s/60)+" min ago":s<129600?Math.round(s/3600)+" h ago":Math.round(s/86400)+" d ago"};
+const bankSummary=()=>{const e=Object.entries(S.bank).filter(([k])=>Q[k]);if(!e.length)return"Every question you get wrong, in any mode, is kept here with a fail level so you can review it.";
+  const cnt=[0,0,0,0,0,0];let tm=0;e.forEach(([,b])=>tamed(b)?tm++:cnt[failLv(b)]++);
+  const parts=[5,4,3,2,1].filter(l=>cnt[l]).map(l=>`${cnt[l]} ${FL[l].n}`);return (parts.length?parts.join(" · "):"All tamed!")+(tm?` · ${tm} tamed`:"")+". Review and drill your worst questions."};
+const bankList=()=>{let e=Object.entries(S.bank).filter(([k])=>Q[k]);const f=BKV.f;
+  if(f==="active")e=e.filter(([,b])=>!tamed(b));else if(f==="tamed")e=e.filter(([,b])=>tamed(b));else if(/^L\d$/.test(f))e=e.filter(([,b])=>!tamed(b)&&failLv(b)===+f[1]);
+  e.sort(BKV.sort==="recent"?(x,y)=>(y[1].t||0)-(x[1].t||0):BKV.sort==="ch"?(x,y)=>Q[x[0]].ch.localeCompare(Q[y[0]].ch)||(y[1].w-x[1].w):(x,y)=>(y[1].w||0)-(x[1].w||0)||(y[1].t||0)-(x[1].t||0));return e};
+const showBank=()=>{leaveRoom();clearT();G=null;SND.play("title");const all=Object.entries(S.bank).filter(([k])=>Q[k]);const cnt=[0,0,0,0,0,0];let tm=0;all.forEach(([,b])=>tamed(b)?tm++:cnt[failLv(b)]++);
+  const chip=(k,lab,n,col)=>`<button class="chip" data-a="bkf" data-f="${k}" aria-pressed="${BKV.f===k}"${col?` style="border-color:${col}"`:""}>${lab} · ${n}</button>`;
+  const list=bankList();
+  $("#app").innerHTML=`<div class="wrap"><button class="back" data-a="home">← Back</button><div class="panel" id="bankpanel">
+   <h2>${ic("bank",26)} Mistake bank</h2>
+   <p class="note" style="margin-top:0">Every question you've got wrong, in every mode, with how many times. It isn't cleared when you get it right. The <b>fail level</b> rises the more you miss it: <span class="fl1">1 Slip</span> (×1) · <span class="fl2">2 Shaky</span> (×2) · <span class="fl3">3 Trouble</span> (×3–4) · <span class="fl4">4 Nemesis</span> (×5–7) · <span class="fl5">5 Boss</span> (×8+). Get it right ${TAME} times in a row to <b>tame</b> it; miss it again and it comes back.</p>
+   <div class="lbtabs">${chip("active","Active",all.length-tm)}${[5,4,3,2,1].map(l=>chip("L"+l,`Lv${l} ${FL[l].n}`,cnt[l],FL[l].c)).join("")}${chip("tamed","Tamed ✓",tm)}${chip("all","All",all.length)}</div>
+   <div class="lbtabs"><span class="note" style="align-self:center">Sort:</span>${[["worst","Most missed"],["recent","Most recent"],["ch","Chapter"]].map(([k,n])=>`<button class="chip" data-a="bks" data-s="${k}" aria-pressed="${BKV.sort===k}">${n}</button>`).join("")}</div>
+   <div class="row" style="margin:6px 0 14px">${list.length?`<button class="go green" data-a="bkdrill">Drill these ${list.length}</button>`:""}${tm?`<button class="ghost" data-a="bkpurge">Remove tamed (${tm})</button>`:""}</div>
+   <ol class="bklist">${list.length?list.map(([id,b])=>{const q=Q[id],lv=failLv(b),tm=tamed(b);const wp=b.p>0&&q.o[b.p]?q.o[b.p]:null;
+     return `<li class="${tm?"tamed":""}" style="--fl:${tm?"#0f9b6e":FL[lv].c}"><div class="bkbadge"><b>${tm?"✓":lv}</b><small>${tm?"Tamed":FL[lv].n}</small></div>
+      <div class="bkbody"><span class="tag ${isIP(q.ch)?"ip":""}">${q.ch} · ${esc(chOf(q.ch).name)}</span><p class="bkq">${esc(q.q)}</p>
+      <p class="bka">✓ ${esc(q.o[0])}</p>${wp?`<p class="bkw">✗ You last picked: ${esc(wp)}</p>`:b.p===-1&&b.w?`<p class="bkw">✗ Last time: ran out of time</p>`:""}
+      <p class="note bke">${esc(q.e)}</p>
+      <p class="bkm">Missed <b>×${b.w||0}</b> · right ×${b.c||0} · last missed ${ago(b.t)} · <span class="bkdots" title="${b.s||0}/${TAME} right in a row">${Array.from({length:TAME},(_,i)=>`<i class="${i<(b.s||0)?"on":""}"></i>`).join("")}</span></p></div>
+      <button class="bkx" data-a="bkdel" data-q="${esc(id)}" aria-label="Remove from bank" title="Remove from bank">×</button></li>`}).join("")
+     :`<li class="lbmsg">${all.length?"Nothing in this filter.":"No mistakes yet. Questions you get wrong in any mode will show up here."}</li>`}</ol></div></div>`;scrollTo(0,0)};
+
 let SPEC=null;
 const drawSpec=()=>{const pickEl=$("#specpick"),view=$("#specview");if(!pickEl||!D)return;const others=D.board.filter(p=>p.id!==D.me&&!p.left);
   if(!others.length){pickEl.innerHTML=`<span class="note">No one else to watch.</span>`;view.innerHTML="";return}
@@ -1373,7 +1423,10 @@ document.addEventListener("click",e=>{
   else if(act==="solo"){readSet();const cfg=cfgFrom(SET);if(!cfg.chs.length)return setStatus("Pick at least one chapter.");leaveRoom();D=null;startGame(cfg,Math.floor(Math.random()*2**31))}
   else if(act==="solostudy"){leaveRoom();D=null;startGame({qset:S.qset||"v2",mode:"study",chs:[a.dataset.ch],n:0,lives:0,time:0,diff:"normal",pu:false,weighted:false},0)}
   else if(act==="host")hostRoom();else if(act==="join")joinRoom();else if(act==="start")hostStart();else if(act==="endnow")endGame();else if(act==="cloud"){const p=$("#cloudp");p.hidden=!p.hidden;a.setAttribute("aria-expanded",!p.hidden);drawCloud()}
-  else if(act==="board"){showBoard()}else if(act==="lbtab"){LB.tab=a.dataset.k;document.querySelectorAll('[data-a="lbtab"]').forEach(x=>x.setAttribute("aria-pressed",x===a));$("#lblist").innerHTML='<li class="lbmsg">Loading…</li>';lbLoad()}
+  else if(act==="board"){showBoard()}else if(act==="bank"){showBank()}else if(act==="bkf"){BKV.f=a.dataset.f;showBank()}else if(act==="bks"){BKV.sort=a.dataset.s;showBank()}
+  else if(act==="bkdel"){delete S.bank[a.dataset.q];save();showBank();toast("Removed from the mistake bank")}
+  else if(act==="bkpurge"){for(const[k,b]of Object.entries(S.bank))if(tamed(b))delete S.bank[k];save();showBank();toast("Tamed questions removed")}
+  else if(act==="bkdrill"){const ids=bankList().map(([k])=>k);if(!ids.length)return;leaveRoom();D=null;startGame({mode:"study",missed:true,bankIds:ids,chs:[],n:0,lives:0,time:0,diff:"normal",pu:false,weighted:false},0)}else if(act==="lbtab"){LB.tab=a.dataset.k;document.querySelectorAll('[data-a="lbtab"]').forEach(x=>x.setAttribute("aria-pressed",x===a));$("#lblist").innerHTML='<li class="lbmsg">Loading…</li>';lbLoad()}
   else if(act==="lbload"){lbLoad()}else if(act==="lbsave"){const v=($("#lbname").value||"").trim().slice(0,16);if(!v)return toast("Enter a name first");S.name=v;save();lbPush().then(()=>{lbLoad();toast("Board name saved")})}
   else if(act==="lbhide"){S.lbHide=true;save();lbPush().then(showBoard)}else if(act==="lbshow"){S.lbHide=false;save();lbPush().then(showBoard)}
   else if(act==="cloudin"){cloudSignIn()}else if(act==="cloudout"){cloudSignOut()}else if(act==="cloudsync"){cloudPull()}
@@ -1399,7 +1452,7 @@ document.addEventListener("click",e=>{
   else if(act==="vol"){const p=$("#volp");p.hidden=!p.hidden;a.setAttribute("aria-expanded",!p.hidden);$("#vMusic").value=S.mv;$("#vSfx").value=S.fv;$("#trk").textContent=SND.trackName()}
   else if(act==="skip"){SND.unlock();SND.skip();$("#trk").textContent=SND.trackName()}
   else if(act==="endstudy"){clearT();soloResultsOrLeave()}
-  else if(act==="again"){const c=G.cfg;if(c.missed){if(Object.keys(S.miss).length)startGame(c,0);else showHome();return}if(D&&D.offline){const d=decCode(D.code);startGame(d.cfg,d.seed)}else startGame(c,Math.floor(Math.random()*2**31))}
+  else if(act==="again"){const c=G.cfg;if(c.bankIds){startGame(c,0);return}if(c.missed){if(Object.keys(S.miss).length)startGame(c,0);else showHome();return}if(D&&D.offline){const d=decCode(D.code);startGame(d.cfg,d.seed)}else startGame(c,Math.floor(Math.random()*2**31))}
   else if(act==="resetch"){poolOf([a.dataset.ch]).forEach(q=>delete S.m[q]);save();showChapter(a.dataset.ch);toast("Mastery reset for this chapter")}
   else if(act==="mkcode")mkCode();else if(act==="codeplay")codeScreen();else if(act==="playcode")playCode(a.dataset.c,null);
   else if(act==="playcode2"){const s=($("#cscore").value||"").trim();playCode($("#ccode").value||"",/^\d+$/.test(s)?+s:null)}

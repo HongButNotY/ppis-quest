@@ -41,6 +41,17 @@ Tap **Sign in** (top right) and choose your Google account. Your mastery, XP, mi
 - Only you can read or change your save, enforced by Firebase security rules: each save is locked to its owner's account ID.
 - Sign-in only works on `hongbutnoty.github.io` (the authorized domain). Opening the file locally still plays fine, just without sign-in.
 
+## Mistake bank (fail levels)
+
+Tap **Mistake bank** on the home screen. Every question you get wrong, in **any** mode (Study, Battle, Marathon, Battlefield, Hot Seat), is kept here with how many times you've missed it. Unlike *Missed questions*, it isn't cleared when you answer correctly, so you can see your real weak spots.
+
+- **Fail level** rises with misses: **1 Slip** (×1), **2 Shaky** (×2), **3 Trouble** (×3–4), **4 Nemesis** (×5–7), **5 Boss** (×8+). A toast tells you when a question levels up.
+- Each entry shows the correct answer, **the wrong answer you last picked** (or "ran out of time"), the explanation, times missed vs right, and when you last missed it.
+- **Tame** a question by answering it right 3 times in a row (the three dots). Miss it again and it's back in Active.
+- Filter by **Active / each level / Tamed / All**, sort by **Most missed / Most recent / Chapter**, then **Drill these** to practise exactly that list.
+- Remove one question with **×**, or clear all tamed ones with **Remove tamed**.
+- Syncs across devices when you're signed in.
+
 ## Leaderboard (shared)
 
 Tap **Leaderboard** on the home screen. Everyone who plays on the live site shares one board, with tabs for **XP**, **Mastered** (questions mastered) and **Streak** (current daily streak; a streak you've let lapse doesn't count). Top 50 shown, top three get medals, and your own row is highlighted.

@@ -41,6 +41,21 @@ Tap **Sign in** (top right) and choose your Google account. Your mastery, XP, mi
 - Only you can read or change your save, enforced by Firebase security rules: each save is locked to its owner's account ID.
 - Sign-in only works on `hongbutnoty.github.io` (the authorized domain). Opening the file locally still plays fine, just without sign-in.
 
+## Online now
+
+The **● N online** button in the top bar shows how many people have PPIS Quest open right now. Tap it for the list: each person's name, what they're doing (studying a chapter, playing Battle, in a room lobby, away…) and how long they've been on. It updates live and opens as a drop-down, so it won't pull you out of a game or room.
+
+- Anyone waiting in a **room lobby** has a **Join room** button: tap it to fill in their code, then tap Join.
+- Guests show as "Guest" (or the name you set); signed-in players show their board name.
+
+## Study time
+
+Time is counted only while you're actually studying: a question is on screen (any mode, including rooms and spectating) or you're reviewing the mistake bank or missed list. It stops after 2 minutes without a tap or key, and when the tab is hidden. The home screen shows **today**, **last 7 days**, **total**, and a 7-day bar chart. It syncs when you're signed in, and the leaderboard has a **Study time** tab.
+
+## Firebase setup (for the owner)
+
+Online-now uses Firebase **Anonymous** sign-in so guests count too (Authentication → Sign-in method → Anonymous → Enable). Database rules are in `firebase-rules.json` (Realtime Database → Rules → paste → Publish).
+
 ## Mistake bank (fail levels)
 
 Tap **Mistake bank** on the home screen. Every question you get wrong, in **any** mode (Study, Battle, Marathon, Battlefield, Hot Seat), is kept here with how many times you've missed it. Unlike *Missed questions*, it isn't cleared when you answer correctly, so you can see your real weak spots.

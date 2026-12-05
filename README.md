@@ -30,6 +30,17 @@ Switch with the **Question set** bar on the map (also in setup and in the room l
 
 Mixed-chapter battles still weight about 70% of questions to IP, whatever the bank.
 
+## Save progress across devices
+
+Tap **Sign in** (top right) and choose your Google account. Your mastery, XP, missed questions, badges, streak and question-set choice are then saved to your account. Sign in on another phone or laptop and the same progress appears.
+
+- You don't have to sign in to play. Without it, progress saves on that device only, as before.
+- When you sign in, the progress on that device is merged with your account. Nothing is lost: it keeps the highest mastery for each question, the higher XP, and all badges.
+- After you sign in, changes save to the cloud a couple of seconds after each answer. The button shows **☁ Name ✓** when saved. Progress also refreshes when you return to the tab.
+- Music, sound and volume settings stay per device.
+- Only you can read or change your save, enforced by Firebase security rules: each save is locked to its owner's account ID.
+- Sign-in only works on `hongbutnoty.github.io` (the authorized domain). Opening the file locally still plays fine, just without sign-in.
+
 ## Battlefield (rooms)
 
 A live, last-one-standing mode. Everyone gets the same question at the same moment and has **one try**. A wrong answer is crossed out for everyone (with your name on it), which makes it easier for the rest. The **first correct answer throws a bomb**: every other player loses a heart. If nobody gets it before the timer runs out, the answer is shown and the next question drops. Pick chapters, difficulty, hearts (3, 5 or 7) and the timer like any other mode.

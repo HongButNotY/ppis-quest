@@ -41,6 +41,15 @@ Tap **Sign in** (top right) and choose your Google account. Your mastery, XP, mi
 - Only you can read or change your save, enforced by Firebase security rules: each save is locked to its owner's account ID.
 - Sign-in only works on `hongbutnoty.github.io` (the authorized domain). Opening the file locally still plays fine, just without sign-in.
 
+## Leaderboard (shared)
+
+Tap **Leaderboard** on the home screen. Everyone who plays on the live site shares one board, with tabs for **XP**, **Mastered** (questions mastered) and **Streak** (current daily streak; a streak you've let lapse doesn't count). Top 50 shown, top three get medals, and your own row is highlighted.
+
+- Anyone can view the board. To appear on it, sign in with Google; your entry updates a couple of seconds after each answer.
+- Set a **board name** on the leaderboard screen (up to 16 characters). Only that name and your scores are shown, never your email or Google name.
+- **Hide me** removes you from the board without affecting your saved progress. **Show me** puts you back.
+- Each player can only change their own entry (Firebase rules). Scores come from the player's own browser, so a determined cheater could fake theirs; it's a friendly board, not an exam record.
+
 ## Battlefield (rooms)
 
 A live, last-one-standing mode. Everyone gets the same question at the same moment and has **one try**. A wrong answer is crossed out for everyone (with your name on it), which makes it easier for the rest. The **first correct answer throws a bomb**: every other player loses a heart. If nobody gets it before the timer runs out, the answer is shown and the next question drops. Pick chapters, difficulty, hearts (3, 5 or 7) and the timer like any other mode.
@@ -127,4 +136,4 @@ Upload a new `index.html` to this repo, and GitHub Pages redeploys in about a mi
 Questions are written from the PPIS tutorials and lecture slides. Check against your lecturer's slides if anything differs.
 
 ---
-Made by Weng Hong (Chua Weng Hong).
+Made by Weng Hong.

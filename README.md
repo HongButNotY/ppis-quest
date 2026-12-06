@@ -41,6 +41,10 @@ Tap **Sign in** (top right) and choose your Google account. Your mastery, XP, mi
 - Only you can read or change your save, enforced by Firebase security rules: each save is locked to its owner's account ID.
 - Sign-in only works on `hongbutnoty.github.io` (the authorized domain). Opening the file locally still plays fine, just without sign-in.
 
+## Your name
+
+The first time someone opens the game (or any time no real name is saved, including placeholders like "Guest" or "Player"), a welcome box asks them to **enter their name or sign in with Google**. Signing in uses the name saved in their account (or their Google first name for a new account), and their guest entry is removed from the Online list. That name is what friends see on the **Online** list, in rooms and on the leaderboard. Change it any time from the Online drop-down, the leaderboard screen, or the name box when hosting or joining a room.
+
 ## Online now
 
 The **● N online** button in the top bar shows how many people have PPIS Quest open right now. Tap it for the list: each person's name, what they're doing (studying a chapter, playing Battle, in a room lobby, away…) and how long they've been on. It updates live and opens as a drop-down, so it won't pull you out of a game or room.

@@ -42,9 +42,11 @@ header.hud{background:var(--cobalt);color:#fff;padding:12px 0 14px}
 .sbars{display:flex;gap:6px;align-items:flex-end;height:46px;margin-left:auto}.sbars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:18px}.sbars i{display:block;width:12px;min-height:3px;border-radius:4px 4px 0 0;background:#9aa6e8}.sbars i.td{background:var(--gold)}.sbars small{font-size:11px;opacity:.7}
 .ondot{width:12px;height:12px;border-radius:50%;background:#17b26a;box-shadow:0 0 0 4px rgba(23,178,106,.18);flex:0 0 12px}.ondot.away{background:#b8bdd6;box-shadow:none}.gtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:6px;background:#e6e9fa;color:#4a5080;vertical-align:middle}
 #namegate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(12,14,48,.62);backdrop-filter:blur(3px)}
-.ngcard{width:100%;max-width:420px;background:#fff;color:#16194a;border:3px solid #16194a;border-radius:22px;padding:26px 24px 22px;box-shadow:0 8px 0 #16194a,0 24px 60px rgba(0,0,40,.35);text-align:center;animation:ngpop .28s ease-out}
+.ngcard{width:100%;max-width:420px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:#fff;color:#16194a;border:3px solid #16194a;border-radius:22px;padding:26px 24px 22px;box-shadow:0 8px 0 #16194a,0 24px 60px rgba(0,0,40,.35);text-align:center;animation:ngpop .28s ease-out}
 .ngcard h2{margin:4px 0 14px;font-size:28px}.ngicon{font-size:42px;line-height:1}.nglbl{display:block;font-weight:700;margin-bottom:8px}
 .ngcard input{width:100%;box-sizing:border-box;min-height:52px;padding:10px 14px;border-radius:14px;border:3px solid #16194a;font:inherit;font-size:20px;text-align:center}.ngcard input:focus{outline:3px solid var(--gold);outline-offset:2px}
+.ngor{display:flex;align-items:center;gap:10px;margin:14px 0;color:#6b7099;font-size:14px}.ngor::before,.ngor::after{content:"";flex:1;height:2px;background:#e3e6f5}
+.nggoogle{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:3px solid #16194a;background:#fff;color:#16194a;font:inherit;font-weight:700;font-size:17px;cursor:pointer}.nggoogle:hover{background:#f3f5ff}.nggoogle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ngerr{color:#c8344f;font-weight:600;min-height:1.2em;margin:6px 0 0}@keyframes ngpop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.ngcard{animation:none}}
 .lbtabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lbme{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f3f5ff;border:2px solid #d9def5;border-radius:14px;padding:10px 12px;margin:6px 0 12px}.lbme span{flex:1 1 260px}.lbme input{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #c9cff0;background:#fff;color:inherit;font:inherit;width:170px}
@@ -743,7 +745,7 @@ const drawHud=()=>{const i=rankOf(S.xp),cur=RANKS[i],nx=RANKS[i+1];const pct=nx?
   $("#bMusic").setAttribute("aria-pressed",S.music);$("#bSfx").setAttribute("aria-pressed",S.sfx)};
 const award=id=>{if(S.badges.includes(id))return null;S.badges.push(id);const b=BADGES.find(x=>x[0]===id);toast(`Badge unlocked: ${b[1]}`);return b};
 const checkBadges=()=>{if(S.answered>=10)award("first");const done=CH.filter(c=>chStats(poolOf([c.id])).p>=1).map(c=>c.id);if(done.length)award("master1");if(["A","B","C","D"].every(x=>done.includes(x)))award("ipmaster");if(done.length===8)award("grand");save()};
-let toastT=null;const toast=msg=>{let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#121640;color:#fff;padding:12px 18px;border-radius:14px;border:2px solid var(--gold);font-weight:600;z-index:9;max-width:90vw";document.body.appendChild(t)}t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",2600)};
+let toastT=null;const toast=msg=>{let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#121640;color:#fff;padding:12px 18px;border-radius:14px;border:2px solid var(--gold);font-weight:600;z-index:60;max-width:90vw";document.body.appendChild(t)}t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",2600)};
 
 /* ---------- MAP ---------- */
 const ORDER=["A","B","C","D","E","F","G","H","FINAL"];
@@ -1313,12 +1315,14 @@ const cloudInit=async()=>{if(local){CL.st="unavail";CL.ready=true;return drawClo
   try{const[{initializeApp},A,Dm]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("database"))]);
     const app=initializeApp(FB_CFG);const auth=A.getAuth(app);const db=Dm.getDatabase(app);CL.fb={A,Dm,auth,db};
     try{await A.getRedirectResult(auth)}catch(e){}
-    A.onAuthStateChanged(auth,async u=>{CL.au=u;CL.user=u&&!u.isAnonymous?u:null;CL.ready=true;if(!u){A.signInAnonymously(auth).catch(()=>{PR.err=1;drawOnline()})}else presStart();if(CL.user)await cloudPull();else CL.st="off";drawCloud();if(!G&&!D&&$(".qsetbar"))showHome();if($("#lbpanel"))showBoard()})}
+    A.onAuthStateChanged(auth,async u=>{CL.au=u;CL.user=u&&!u.isAnonymous?u:null;CL.ready=true;if(!u){A.signInAnonymously(auth).catch(()=>{PR.err=1;drawOnline()})}else presStart();if(CL.user){await cloudPull();if(needName()){const dn=(CL.user.displayName||"").trim().split(/\s+/)[0]||(CL.user.email||"").split("@")[0];const g=(dn||"").slice(0,16);
+      if(g&&!BADNAME.test(g)){S.name=g;save();lbPush();toast(`Signed in. You're "${g}" — change it any time from the Online list.`)}}
+    if(!needName()&&$("#namegate")){$("#namegate").remove();const j=$("#jname");if(j&&!j.value)j.value=S.name}presTouch(true)}else CL.st="off";drawCloud();if(!G&&!D&&$(".qsetbar"))showHome();if($("#lbpanel"))showBoard()})}
   catch(e){CL.st="unavail";CL.ready=true;drawCloud()}};
-const cloudSignIn=async()=>{if(!CL.fb)return toast(CL.st==="unavail"?"Cloud save can't load here (are you offline?)":"Cloud save is still loading, try again in a moment");
-  const p=new CL.fb.A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
-  try{await CL.fb.A.signInWithPopup(CL.fb.auth,p)}catch(e){const c=e.code||"";if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))CL.fb.A.signInWithRedirect(CL.fb.auth,p);else if(/unauthorized-domain/.test(c))toast("Sign-in only works on the real site: hongbutnoty.github.io/ppis-quest");else if(!/popup-closed|cancelled-popup/.test(c))toast("Sign-in failed: "+(c||e.message))}};
-const cloudSignOut=async()=>{if(!CL.fb||!CL.user)return;await cloudPush(true);await CL.fb.A.signOut(CL.fb.auth);toast("Signed out. Progress stays saved on this device and in your account.")};
+const cloudSignIn=async()=>{if(!CL.fb)return toast(CL.st==="unavail"?"Sign-in can't load here (are you offline?)":"Sign-in is still loading, try again in a moment");
+  const p=new CL.fb.A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await presDrop();
+  try{await CL.fb.A.signInWithPopup(CL.fb.auth,p)}catch(e){const c=e.code||"";if(!/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))presStart();if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))CL.fb.A.signInWithRedirect(CL.fb.auth,p);else if(/unauthorized-domain/.test(c))toast("Sign-in only works on the real site: hongbutnoty.github.io/ppis-quest");else if(!/popup-closed|cancelled-popup/.test(c))toast("Sign-in failed: "+(c||e.message))}};
+const cloudSignOut=async()=>{if(!CL.fb||!CL.user)return;await cloudPush(true);await presDrop();await CL.fb.A.signOut(CL.fb.auth);toast("Signed out. Progress stays saved on this device and in your account.")};
 const fName=()=>CL.user?((CL.user.displayName||CL.user.email||"you").split(" ")[0]):"";
 const drawCloud=()=>{const b=$("#bCloud");if(b){b.textContent=CL.user?(CL.st==="err"?"⚠ Sync error":CL.st==="ok"?"☁ "+fName()+" ✓":"☁ Syncing…"):CL.st==="unavail"?"☁ Offline":"Sign in";b.title=CL.user?"Signed in: progress syncs across your devices":"Sign in with Google to save progress across devices"}
   const p=$("#cloudp");if(p&&!p.hidden)p.innerHTML=cloudPanel();const n=$("#cloudnote");if(n)n.innerHTML=cloudNote()};
@@ -1340,7 +1344,8 @@ const studyCard=()=>{const days=Array.from({length:7},(_,i)=>{const d=new Date(D
    <div class="sbars" aria-label="Study time per day, last 7 days">${days.map((d,i)=>`<div title="${d.k}: ${fmtT(d.v)}"><i style="height:${Math.round(d.v/mx*100)}%"${i===6?' class="td"':""}></i><small>${d.l}</small></div>`).join("")}</div></div>`};
 
 /* ---------- ONLINE NOW (presence/{uid}/{session}, removed on disconnect) ---------- */
-const PR={sid:Math.random().toString(36).slice(2,10),ref:null,list:{},last:"",since:Date.now(),on:false,err:0,listening:false};
+const PR={sid:Math.random().toString(36).slice(2,10),ref:null,list:{},last:"",lastW:0,off:0,since:Date.now(),on:false,err:0,listening:false};
+const STALE=5*60000;
 const MN={study:"Study",battle:"Battle",field:"Battlefield",seat:"Hot Seat",marathon:"Marathon"};
 const presInfo=()=>{if(document.hidden)return{s:"Away"};
   if(D&&!D.offline&&D.mode!=="solo"){const md=MN[(G&&G.cfg.mode)||(D.cfg&&D.cfg.mode)]||"";return D.started&&!D.final?{s:`Playing ${md} in a room`}:{s:`In a room lobby${md?" ("+md+")":""}`,r:D.code}}
@@ -1348,17 +1353,19 @@ const presInfo=()=>{if(document.hidden)return{s:"Away"};
     if(c.mode==="study")return{s:`Studying ${c.chs.length<=3?c.chs.join(", "):c.chs.length+" chapters"}`};return{s:`Playing ${MN[c.mode]||c.mode} solo`}}
   if($("#bankpanel"))return{s:"Reviewing the mistake bank"};if($("ol.review"))return{s:"Reviewing missed questions"};if($("#lbpanel"))return{s:"Checking the leaderboard"};return{s:"On the map"}};
 const presName=()=>CL.user?lbName():((S.name||"").trim().slice(0,16)||"Guest");
-const presTouch=force=>{if(!PR.ref||!PR.on||!CL.fb)return;const i=presInfo();const v={n:presName(),s:i.s,g:!CL.user,on:PR.since};if(i.r)v.r=i.r;const key=JSON.stringify(v);if(key===PR.last&&!force)return;PR.last=key;
+const presTouch=force=>{if(!PR.ref||!PR.on||!CL.fb)return;const i=presInfo();const v={n:presName(),s:i.s,g:!CL.user,on:PR.since};if(i.r)v.r=i.r;const key=JSON.stringify(v);if(key===PR.last&&!force&&Date.now()-PR.lastW<60000)return;PR.last=key;PR.lastW=Date.now();
   CL.fb.Dm.set(PR.ref,{...v,t:CL.fb.Dm.serverTimestamp()}).catch(()=>{})};
+const presDrop=async()=>{if(!PR.ref||!CL.fb)return;const r=PR.ref;PR.ref=null;PR.last="";const{Dm}=CL.fb;try{await Dm.onDisconnect(r).cancel()}catch(e){}try{await Dm.remove(r)}catch(e){}};
 const presStart=()=>{if(!CL.fb||!CL.au)return;const{Dm,db}=CL.fb;
   if(PR.ref&&PR.uid!==CL.au.uid){try{Dm.onDisconnect(PR.ref).cancel();Dm.remove(PR.ref).catch(()=>{})}catch(e){}}
   PR.uid=CL.au.uid;PR.ref=Dm.ref(db,`presence/${CL.au.uid}/${PR.sid}`);PR.last="";
   if(PR.on)Dm.onDisconnect(PR.ref).remove().then(()=>presTouch(true)).catch(()=>{});
   if(PR.listening)return;PR.listening=true;
   Dm.onValue(Dm.ref(db,".info/connected"),s=>{PR.on=s.val()===true;if(PR.on&&PR.ref)Dm.onDisconnect(PR.ref).remove().then(()=>{PR.last="";presTouch(true)}).catch(()=>{});drawOnline()});
+  Dm.onValue(Dm.ref(db,".info/serverTimeOffset"),s=>{PR.off=+s.val()||0});
   Dm.onValue(Dm.ref(db,"presence"),s=>{PR.list=s.val()||{};PR.err=0;drawOnline()},()=>{PR.err=1;drawOnline()})};
 setInterval(()=>presTouch(),4000);addEventListener("visibilitychange",()=>presTouch());
-const onlineUsers=()=>{const out=[];const cut=Date.now()-864e5;for(const[uid,ss]of Object.entries(PR.list||{})){const v=Object.values(ss||{}).filter(x=>x&&x.n&&(x.on||0)>cut);if(!v.length)continue;
+const onlineUsers=()=>{const out=[];const cut=Date.now()-864e5;for(const[uid,ss]of Object.entries(PR.list||{})){const fresh=Date.now()+PR.off-STALE;const v=Object.values(ss||{}).filter(x=>x&&x.n&&(x.on||0)>cut&&(x.t||0)>fresh);if(!v.length)continue;
   v.sort((a,b)=>(b.t||0)-(a.t||0));const act=v.find(x=>x.s!=="Away")||v[0];out.push({uid,...act,on:Math.min(...v.map(x=>x.on||Date.now())),tabs:v.length})}
   return out.sort((a,b)=>(a.s==="Away")-(b.s==="Away")||(b.uid===(CL.au&&CL.au.uid))-(a.uid===(CL.au&&CL.au.uid))||(a.on-b.on))};
 const drawOnline=()=>{const b=$("#bOnline");if(b){b.hidden=CL.st==="unavail";const n=onlineUsers().length;b.textContent=PR.err&&!n?"● Online":n?`● ${n} online`:"● …";b.classList.toggle("live",n>0)}
@@ -1441,8 +1448,11 @@ const askName=()=>{if(!needName()||local||$("#namegate"))return;const d=document
   const back=(S.answered||0)>0||(S.xp||0)>0||Object.keys(S.m||{}).length>0;const had=(S.name||"").trim();
   d.innerHTML=`<div class="ngcard" role="dialog" aria-modal="true" aria-labelledby="ngh"><div class="ngicon" aria-hidden="true">👋</div><h2 id="ngh">${back?"Welcome back!":"Welcome to PPIS Quest!"}</h2>
    <label for="ngin" class="nglbl">${had?`“${esc(had)}” isn't a real name. Please update your name`:back?"Please update your name: you haven't set one yet":"Please enter your name"}</label><input type="text" id="ngin" maxlength="16" placeholder="e.g. Ray" autocomplete="nickname" enterkeyhint="done">
-   <p class="ngerr" id="ngerr" role="alert"></p><p class="note" style="margin:6px 0 16px">Friends see this name on the <b>Online</b> list, in rooms and on the leaderboard. You can change it later.${back?" Your progress is kept.":""}</p>
-   <button class="go" data-a="ngok" style="width:100%">${back?"Save name":"Start playing"}</button></div>`;
+   <p class="ngerr" id="ngerr" role="alert"></p><p class="note" style="margin:6px 0 14px">Friends see this name on the <b>Online</b> list, in rooms and on the leaderboard. You can change it later.${back?" Your progress is kept.":""}</p>
+   <button class="go" data-a="ngok" style="width:100%">${back?"Save name":"Start playing"}</button>
+   <div class="ngor"><span>or</span></div>
+   <button class="nggoogle" data-a="nglogin"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
+   <p class="note" style="margin:8px 0 0">Signing in uses your account's saved name and progress on every device.</p></div>`;
   document.body.appendChild(d);const i=$("#ngin");setTimeout(()=>i.focus(),50);i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();nameOk()}})};
 const nameOk=()=>{const i=$("#ngin");if(!i)return;const v=i.value.replace(/\s+/g," ").trim().slice(0,16);
   if(!v||BADNAME.test(v)){$("#ngerr").textContent=v?"Please use your real name or a nickname.":"Please type a name first.";i.focus();return}S.name=v;save();$("#namegate").remove();
@@ -1474,7 +1484,7 @@ const playCode=(code,target)=>{const d=decCode(code);if(!d)return setStatus("Tha
 document.addEventListener("pointerdown",()=>SND.unlock(),{capture:true});
 addEventListener("pagehide",()=>{if(D&&D.mode==="guest")tx("host",{t:"leave"})});
 document.addEventListener("input",e=>{if(e.target.id==="vMusic"){S.mv=+e.target.value;SND.unlock();SND.applyVol();save()}else if(e.target.id==="vSfx"){S.fv=+e.target.value;SND.unlock();SND.applyVol();SND.fxPlay("right");save()}});document.addEventListener("keydown",()=>SND.unlock(),{capture:true});
-document.addEventListener("click",e=>{if(e.target.closest('[data-a="ngok"]')){nameOk();return}
+document.addEventListener("click",e=>{if(e.target.closest('[data-a="ngok"]')){nameOk();return}if(e.target.closest('[data-a="nglogin"]')){cloudSignIn();return}
   const nd=e.target.closest(".node");if(nd){SND.fxPlay("click");return showChapter(nd.dataset.ch)}
   if(e.target.id==="hist"){return closeHist()}
   const hb=e.target.closest("#hist [data-a]");if(hb){const k=hb.dataset.a;if(k==="hprev")showHist(HI-1);else if(k==="hnext"){HI>=G.hist.length-1?closeHist():showHist(HI+1)}return}

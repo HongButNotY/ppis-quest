@@ -41,6 +41,12 @@ header.hud{background:var(--cobalt);color:#fff;padding:12px 0 14px}
 .stime{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:12px 0 0;padding:12px 14px;background:#fff;border:2px solid #dfe3f7;border-radius:14px}.stime>span{font-size:14.5px}
 .sbars{display:flex;gap:6px;align-items:flex-end;height:46px;margin-left:auto}.sbars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:18px}.sbars i{display:block;width:12px;min-height:3px;border-radius:4px 4px 0 0;background:#9aa6e8}.sbars i.td{background:var(--gold)}.sbars small{font-size:11px;opacity:.7}
 .ondot{width:12px;height:12px;border-radius:50%;background:#17b26a;box-shadow:0 0 0 4px rgba(23,178,106,.18);flex:0 0 12px}.ondot.away{background:#b8bdd6;box-shadow:none}.gtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:6px;background:#e6e9fa;color:#4a5080;vertical-align:middle}
+#namegate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(12,14,48,.62);backdrop-filter:blur(3px)}
+.ngcard{width:100%;max-width:420px;background:#fff;color:#16194a;border:3px solid #16194a;border-radius:22px;padding:26px 24px 22px;box-shadow:0 8px 0 #16194a,0 24px 60px rgba(0,0,40,.35);text-align:center;animation:ngpop .28s ease-out}
+.ngcard h2{margin:4px 0 14px;font-size:28px}.ngicon{font-size:42px;line-height:1}.nglbl{display:block;font-weight:700;margin-bottom:8px}
+.ngcard input{width:100%;box-sizing:border-box;min-height:52px;padding:10px 14px;border-radius:14px;border:3px solid #16194a;font:inherit;font-size:20px;text-align:center}.ngcard input:focus{outline:3px solid var(--gold);outline-offset:2px}
+.ngerr{color:#c8344f;font-weight:600;min-height:1.2em;margin:6px 0 0}@keyframes ngpop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ngcard{animation:none}}
 .lbtabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lbme{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f3f5ff;border:2px solid #d9def5;border-radius:14px;padding:10px 12px;margin:6px 0 12px}.lbme span{flex:1 1 260px}.lbme input{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #c9cff0;background:#fff;color:inherit;font:inherit;width:170px}
 .lblist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lblist li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#f7f8ff;border:2px solid #dfe3f7}.lblist li.me{border-color:var(--gold);background:#fff6d6}.lblist li:nth-child(-n+3):not(.lbmsg){border-color:#f0c84a}
 .lbrank{width:36px;text-align:center;font-weight:800;font-size:20px}.lbn{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}.lbn small,.lbv small{display:block;font-weight:500;font-size:12.5px;opacity:.75}.lbv{text-align:right;font-weight:800;font-size:22px}.lblist li.lbmsg{justify-content:center;opacity:.85;font-style:italic}
@@ -762,7 +768,7 @@ const mapSVG=wide=>{const pos={};let W,H;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chapter map: four Intellectual Property chapters, four other chapters, and the final battle"><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>${nodes}</svg>`};
 function splitName(n){if(n.length<=18)return[n,""];const w=n.split(" ");let a="";while(w.length&&(a+" "+w[0]).trim().length<=18)a=(a+" "+w.shift()).trim();return[a,w.join(" ")]}
 let wideNow=null;
-const showHome=(prefill)=>{leaveRoom();clearT();G=null;QSET=S.qset||"v2";drawHud();SND.play("title");const wide=innerWidth>=640;wideNow=wide;
+const showHome=(prefill)=>{setTimeout(askName,0);leaveRoom();clearT();G=null;QSET=S.qset||"v2";drawHud();SND.play("title");const wide=innerWidth>=640;wideNow=wide;
   $("#app").innerHTML=`<section class="board"><div class="wrap" id="mapbox">${mapSVG(wide)}</div></section>
   <div class="wrap">
   <div class="qsetbar"><span class="note"><b>Question set:</b></span>${Object.entries(QSETS).map(([k,v])=>`<button class="chip" data-a="hqset" data-q="${k}" aria-pressed="${QSET===k}" title="${esc(v.d)}">${esc(v.n)}</button>`).join("")}<span class="note">${esc(QSETS[QSET].d)} · ${poolOf(CH.map(c=>c.id)).length} questions</span></div>
@@ -830,7 +836,7 @@ const drawSetup=()=>{const s=SET;const hosting=D&&D.mode==="host";QSET=s.qset||"
   ${s.mode==="battle"&&!hosting?`<button class="ghost" data-a="mkcode">Challenge code</button>`:""}</div>
   ${hosting?"":`<p class="note">Rooms connect browsers directly and work from the game's web address (GitHub Pages). If a network blocks that, use a challenge code: everyone plays the same set and compares scores.</p>`}
   </div></div>`};
-const readSet=()=>{const tm=$("#stime");if(tm&&tm.value!==""){const v=parseInt(tm.value,10);if(!isNaN(v))SET.time=v<=0?0:Math.max(5,Math.min(120,v))}const pu=$("#spu");if(pu)SET.pu=pu.checked;const n=$("#sn");if(n){const v=parseInt(n.value,10);SET.n=Math.max(3,Math.min(300,isNaN(v)?20:v))}const w=$("#sw");if(w)SET.weighted=w.checked;const nm=$("#sname");if(nm&&nm.value.trim()){S.name=nm.value.trim().slice(0,16);save()}};
+const readSet=()=>{const tm=$("#stime");if(tm&&tm.value!==""){const v=parseInt(tm.value,10);if(!isNaN(v))SET.time=v<=0?0:Math.max(5,Math.min(120,v))}const pu=$("#spu");if(pu)SET.pu=pu.checked;const n=$("#sn");if(n){const v=parseInt(n.value,10);SET.n=Math.max(3,Math.min(300,isNaN(v)?20:v))}const w=$("#sw");if(w)SET.weighted=w.checked;const nm=$("#sname");if(nm&&nm.value.trim()){{const v=nm.value.trim().slice(0,16);if(v&&!BADNAME.test(v))S.name=v}save()}};
 const cfgFrom=s=>({qset:s.qset||"v2",mode:s.mode,chs:s.chs.slice(),n:s.n,lives:(s.mode==="field"||s.mode==="seat")&&![3,5,7].includes(s.lives)?3:s.lives,time:s.time||0,diff:s.diff||"normal",pu:s.mode!=="study"&&s.mode!=="field"&&s.mode!=="seat"&&!!s.pu,weighted:s.mode!=="study"&&s.weighted&&s.chs.some(isIP)&&s.chs.some(c=>!isIP(c))});
 const cfgText=c=>{const ch=c.chs.length===8?"all chapters":c.chs.length===4&&c.chs.every(isIP)?"IP chapters A–D":"chapter"+(c.chs.length>1?"s ":" ")+c.chs.join(", ");
   const tail=` · ${({v2:"V2",v1:"V1",both:"V1+V2"})[c.qset||"v1"]} questions · ${DIFF[c.diff||"normal"].name} · ${c.time?c.time+"s timer":"∞ time"}${c.weighted?" · 70% IP":""}${c.pu?" · power-ups":""}`;
@@ -1019,7 +1025,7 @@ const hostRoom=()=>{readSet();const name=S.name||"Host";const cfg=cfgFrom(SET);i
     peer.on("error",e=>{if(e.type==="unavailable-id"&&!opened){clearTimeout(timer);failMsg("room code clash, try again")}});
     peer.on("connection",conn=>{const add=()=>{if(D&&!D.conns.has(conn.peer))D.conns.set(conn.peer,conn)};conn.on("open",add);conn.on("data",m=>{add();hostHandle(conn.peer,m)});conn.on("close",()=>{if(D){D.conns.delete(conn.peer);hostHandle(conn.peer,{t:"leave"})}})})}
   catch(e){}};
-const joinRoom=()=>{const code=($("#jcode").value||"").trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return setStatus("Enter the 5-letter room code.");const nm=($("#jname").value||"").trim().slice(0,16);if(nm){S.name=nm;save()}const name=S.name||"Player";leaveRoom();
+const joinRoom=()=>{const code=($("#jcode").value||"").trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return setStatus("Enter the 5-letter room code.");const nm=($("#jname").value||"").trim().slice(0,16);if(nm&&!BADNAME.test(nm)){S.name=nm;save()}const name=S.name||nm||"Player";leaveRoom();
   D={mode:"guest",code,me:rid(),name,board:[],lobby:[],cfg:null,started:false,final:false};
   if(local){D.bc=new BroadcastChannel("ppisq-"+code);D.bc.onmessage=e=>{const m=e.data;if(m.from==="host"&&(m.to==="all"||m.to===D.me))guestHandle(m)};setStatus("Joining…");setTimeout(()=>tx("host",{t:"join",name}),60);return}
   setStatus("Connecting…");const me=D;let opened=false,relaying=false,noRoom=false;
@@ -1301,7 +1307,7 @@ const cloudPull=async()=>{if(!CL.user)return;CL.st="syncing";CL.lastPull=Date.no
   try{const snap=await CL.fb.Dm.get(cloudRef());let remote=null;if(snap.exists()){try{remote=JSON.parse(snap.val().d)}catch(e){}}
     const before=JSON.stringify(pack());const merged=remote?mergeSave(pack(),remote):pack();Object.assign(S,merged);saveLocal();
     if(!remote||JSON.stringify(merged)!==JSON.stringify(remote))await cloudPush(true);else await lbPush();
-    CL.st="ok";CL.last=Date.now();if(JSON.stringify(pack())!==before){drawHud();if(!G&&!D&&$(".qsetbar"))showHome();toast("Progress synced from your account")}}
+    CL.st="ok";CL.last=Date.now();if(!needName()&&$("#namegate")){$("#namegate").remove();const j=$("#jname");if(j&&!j.value)j.value=S.name;toast(`Welcome back, ${S.name}!`)}if(JSON.stringify(pack())!==before){drawHud();if(!G&&!D&&$(".qsetbar"))showHome();toast("Progress synced from your account")}}
   catch(e){CL.st="err"}drawCloud()};
 const cloudInit=async()=>{if(local){CL.st="unavail";CL.ready=true;return drawCloud()}
   try{const[{initializeApp},A,Dm]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("database"))]);
@@ -1328,9 +1334,9 @@ const studyingNow=()=>!document.hidden&&Date.now()-lastAct<120000&&!!document.qu
 const fmtT=s=>{s=Math.max(0,Math.floor(s||0));if(s>0&&s<60)return"<1m";const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 const weekSecs=()=>{let t=0;for(let i=0;i<7;i++)t+=S.sday[dayKey(new Date(Date.now()-i*864e5))]||0;return t};
 let tickN=0;setInterval(()=>{if(!studyingNow())return;S.secs+=10;const k=dayKey();S.sday[k]=(S.sday[k]||0)+10;
-  const ks=Object.keys(S.sday).sort();while(ks.length>60)delete S.sday[ks.shift()];saveLocal();if(++tickN%6===0&&CL.user)cloudPush();const st=$("#stime");if(st)st.outerHTML=studyCard()},10000);
+  const ks=Object.keys(S.sday).sort();while(ks.length>60)delete S.sday[ks.shift()];saveLocal();if(++tickN%6===0&&CL.user)cloudPush();const st=$("#studycard");if(st)st.outerHTML=studyCard()},10000);
 const studyCard=()=>{const days=Array.from({length:7},(_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return{k:dayKey(d),l:d.toLocaleDateString("en",{weekday:"narrow"}),v:S.sday[dayKey(d)]||0}});const mx=Math.max(1800,...days.map(d=>d.v));
-  return `<div class="stime" id="stime"><b>⏱ Study time</b><span><b>${fmtT(S.sday[dayKey()]||0)}</b> today</span><span><b>${fmtT(weekSecs())}</b> last 7 days</span><span><b>${fmtT(S.secs)}</b> total</span>
+  return `<div class="stime" id="studycard"><b>⏱ Study time</b><span><b>${fmtT(S.sday[dayKey()]||0)}</b> today</span><span><b>${fmtT(weekSecs())}</b> last 7 days</span><span><b>${fmtT(S.secs)}</b> total</span>
    <div class="sbars" aria-label="Study time per day, last 7 days">${days.map((d,i)=>`<div title="${d.k}: ${fmtT(d.v)}"><i style="height:${Math.round(d.v/mx*100)}%"${i===6?' class="td"':""}></i><small>${d.l}</small></div>`).join("")}</div></div>`};
 
 /* ---------- ONLINE NOW (presence/{uid}/{session}, removed on disconnect) ---------- */
@@ -1359,7 +1365,7 @@ const drawOnline=()=>{const b=$("#bOnline");if(b){b.hidden=CL.st==="unavail";con
   const box=$("#onlist");if(box)box.innerHTML=onlineRows();const h=$("#onh");if(h)h.textContent=`Online now · ${onlineUsers().length}`};
 const onlineRows=()=>{if(!CL.fb)return`<li class="lbmsg">${CL.st==="unavail"?"Can't connect right now. Check your internet.":"Connecting…"}</li>`;if(PR.err&&!onlineUsers().length)return`<li class="lbmsg">Couldn't load who's online.</li>`;
   const me=CL.au&&CL.au.uid;const us=onlineUsers();if(!us.length)return`<li class="lbmsg">Connecting…</li>`;
-  return us.map(u=>`<li class="${u.uid===me?"me":""}"><span class="ondot ${u.s==="Away"?"away":""}" aria-hidden="true"></span><span class="lbn">${esc(u.n)}${u.uid===me?" (you)":""}${u.g?' <span class="gtag">guest</span>':""}<small>${esc(u.s)} · online ${fmtT((Date.now()-u.on)/1000)==="0m"?"just now":"for "+fmtT((Date.now()-u.on)/1000)}${u.tabs>1?` · ${u.tabs} tabs`:""}</small></span>${u.r&&u.uid!==me?`<button class="skipbtn" data-a="onjoin" data-r="${esc(u.r)}">Join room</button>`:""}</li>`).join("")};
+  return us.map(u=>`<li class="${u.uid===me?"me":""}"><span class="ondot ${u.s==="Away"?"away":""}" aria-hidden="true"></span><span class="lbn">${esc(u.n)}${u.uid===me?" (you)":""}${u.g?' <span class="gtag">guest</span>':""}<small>${esc(u.s)} · online ${(Date.now()-u.on)<60000?"just now":"for "+fmtT((Date.now()-u.on)/1000)}${u.tabs>1?` · ${u.tabs} tabs`:""}</small></span>${u.r&&u.uid!==me?`<button class="skipbtn" data-a="onjoin" data-r="${esc(u.r)}">Join room</button>`:""}</li>`).join("")};
 const onPanel=()=>`<div class="oncard" id="onpanel"><div class="onhead"><b id="onh">Online now · ${onlineUsers().length}</b><button class="bkx" data-a="online" aria-label="Close" style="position:static">×</button></div>
    <p class="note" style="margin:4px 0 8px">Everyone with PPIS Quest open right now and what they're doing. Updates live. Anyone waiting in a room lobby gets a <b>Join room</b> button.${CL.user?"":" You show as a guest; sign in to use your board name."}</p>
    <div class="lbme" style="margin:0 0 10px"><label for="onname">Your name</label><input type="text" id="onname" maxlength="16" value="${esc(CL.user?lbName():(S.name||""))}" placeholder="Guest"><button class="skipbtn" data-a="onsave">Save name</button></div>
@@ -1428,6 +1434,20 @@ const showBank=()=>{leaveRoom();clearT();G=null;SND.play("title");const all=Obje
       <button class="bkx" data-a="bkdel" data-q="${esc(id)}" aria-label="Remove from bank" title="Remove from bank">×</button></li>`}).join("")
      :`<li class="lbmsg">${all.length?"Nothing in this filter.":"No mistakes yet. Questions you get wrong in any mode will show up here."}</li>`}</ol></div></div>`;scrollTo(0,0)};
 
+/* ---------- FIRST-VISIT NAME PROMPT ---------- */
+const BADNAME=/^(guest|player|host|you|me|anonymous|anon|user|username|name|nobody|null|undefined|[-_.\s]*)$/i;
+const needName=()=>BADNAME.test((S.name||"").trim());
+const askName=()=>{if(!needName()||local||$("#namegate"))return;const d=document.createElement("div");d.id="namegate";
+  const back=(S.answered||0)>0||(S.xp||0)>0||Object.keys(S.m||{}).length>0;const had=(S.name||"").trim();
+  d.innerHTML=`<div class="ngcard" role="dialog" aria-modal="true" aria-labelledby="ngh"><div class="ngicon" aria-hidden="true">👋</div><h2 id="ngh">${back?"Welcome back!":"Welcome to PPIS Quest!"}</h2>
+   <label for="ngin" class="nglbl">${had?`“${esc(had)}” isn't a real name. Please update your name`:back?"Please update your name: you haven't set one yet":"Please enter your name"}</label><input type="text" id="ngin" maxlength="16" placeholder="e.g. Ray" autocomplete="nickname" enterkeyhint="done">
+   <p class="ngerr" id="ngerr" role="alert"></p><p class="note" style="margin:6px 0 16px">Friends see this name on the <b>Online</b> list, in rooms and on the leaderboard. You can change it later.${back?" Your progress is kept.":""}</p>
+   <button class="go" data-a="ngok" style="width:100%">${back?"Save name":"Start playing"}</button></div>`;
+  document.body.appendChild(d);const i=$("#ngin");setTimeout(()=>i.focus(),50);i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();nameOk()}})};
+const nameOk=()=>{const i=$("#ngin");if(!i)return;const v=i.value.replace(/\s+/g," ").trim().slice(0,16);
+  if(!v||BADNAME.test(v)){$("#ngerr").textContent=v?"Please use your real name or a nickname.":"Please type a name first.";i.focus();return}S.name=v;save();$("#namegate").remove();
+  const j=$("#jname");if(j&&!j.value)j.value=v;try{presTouch(true);lbPush()}catch(e){}toast(`Hi ${v}! Have fun studying.`)};
+
 let SPEC=null;
 const drawSpec=()=>{const pickEl=$("#specpick"),view=$("#specview");if(!pickEl||!D)return;const others=D.board.filter(p=>p.id!==D.me&&!p.left);
   if(!others.length){pickEl.innerHTML=`<span class="note">No one else to watch.</span>`;view.innerHTML="";return}
@@ -1454,7 +1474,7 @@ const playCode=(code,target)=>{const d=decCode(code);if(!d)return setStatus("Tha
 document.addEventListener("pointerdown",()=>SND.unlock(),{capture:true});
 addEventListener("pagehide",()=>{if(D&&D.mode==="guest")tx("host",{t:"leave"})});
 document.addEventListener("input",e=>{if(e.target.id==="vMusic"){S.mv=+e.target.value;SND.unlock();SND.applyVol();save()}else if(e.target.id==="vSfx"){S.fv=+e.target.value;SND.unlock();SND.applyVol();SND.fxPlay("right");save()}});document.addEventListener("keydown",()=>SND.unlock(),{capture:true});
-document.addEventListener("click",e=>{
+document.addEventListener("click",e=>{if(e.target.closest('[data-a="ngok"]')){nameOk();return}
   const nd=e.target.closest(".node");if(nd){SND.fxPlay("click");return showChapter(nd.dataset.ch)}
   if(e.target.id==="hist"){return closeHist()}
   const hb=e.target.closest("#hist [data-a]");if(hb){const k=hb.dataset.a;if(k==="hprev")showHist(HI-1);else if(k==="hnext"){HI>=G.hist.length-1?closeHist():showHist(HI+1)}return}
@@ -1522,7 +1542,7 @@ document.addEventListener("keydown",e=>{const nd=e.target.closest&&e.target.clos
   else if(G.answered&&e.key==="Enter"&&document.activeElement?.id!=="next"){e.preventDefault();next()}});
 const jm=/^#join-([A-Z0-9]{5})$/i.exec(location.hash);
 showHome(jm?jm[1].toUpperCase():"");
-drawCloud();drawOnline();cloudInit();
+drawCloud();drawOnline();cloudInit();askName();
 }
 </script>
 </body>

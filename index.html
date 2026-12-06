@@ -503,7 +503,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 if(!S.bank||typeof S.bank!=="object"){S.bank={};const n0=Date.now();for(const k of Object.keys(S.miss||{}))S.bank[k]={w:1,c:0,s:0,t:n0,f:n0,p:-1}}
 const CL={user:null,ready:false,st:"loading",last:0,fb:null,pushT:null,lastPull:0};
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const save=()=>{saveLocal();if(CL.user)cloudPush()};
+const save=()=>{saveLocal();if(CL.user)cloudPush();else if(CL.au&&typeof lbSoon==="function")lbSoon()};
 const touchDay=()=>{const t=new Date().toISOString().slice(0,10);if(S.day===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.day===y?S.streak+1:1;S.day=t};
 const rankOf=xp=>{let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});return i};
 const lvl=q=>S.m[q]||0;
@@ -1315,13 +1315,13 @@ const cloudInit=async()=>{if(local){CL.st="unavail";CL.ready=true;return drawClo
   try{const[{initializeApp},A,Dm]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("database"))]);
     const app=initializeApp(FB_CFG);const auth=A.getAuth(app);const db=Dm.getDatabase(app);CL.fb={A,Dm,auth,db};
     try{await A.getRedirectResult(auth)}catch(e){}
-    A.onAuthStateChanged(auth,async u=>{CL.au=u;CL.user=u&&!u.isAnonymous?u:null;CL.ready=true;if(!u){A.signInAnonymously(auth).catch(()=>{PR.err=1;drawOnline()})}else presStart();if(CL.user){await cloudPull();if(needName()){const dn=(CL.user.displayName||"").trim().split(/\s+/)[0]||(CL.user.email||"").split("@")[0];const g=(dn||"").slice(0,16);
+    A.onAuthStateChanged(auth,async u=>{CL.au=u;CL.user=u&&!u.isAnonymous?u:null;CL.ready=true;if(!u){A.signInAnonymously(auth).catch(()=>{PR.err=1;drawOnline()})}else{presStart();if(u.isAnonymous)lbPush()}if(CL.user){try{localStorage.setItem("pq-signed","1")}catch(e){}await cloudPull();if(needName()){const dn=(CL.user.displayName||"").trim().split(/\s+/)[0]||(CL.user.email||"").split("@")[0];const g=(dn||"").slice(0,16);
       if(g&&!BADNAME.test(g)){S.name=g;save();lbPush();toast(`Signed in. You're "${g}" — change it any time from the Online list.`)}}
     if(!needName()&&$("#namegate")){$("#namegate").remove();const j=$("#jname");if(j&&!j.value)j.value=S.name}presTouch(true)}else CL.st="off";drawCloud();if(!G&&!D&&$(".qsetbar"))showHome();if($("#lbpanel"))showBoard()})}
   catch(e){CL.st="unavail";CL.ready=true;drawCloud()}};
 const cloudSignIn=async()=>{if(!CL.fb)return toast(CL.st==="unavail"?"Sign-in can't load here (are you offline?)":"Sign-in is still loading, try again in a moment");
-  const p=new CL.fb.A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await presDrop();
-  try{await CL.fb.A.signInWithPopup(CL.fb.auth,p)}catch(e){const c=e.code||"";if(!/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))presStart();if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))CL.fb.A.signInWithRedirect(CL.fb.auth,p);else if(/unauthorized-domain/.test(c))toast("Sign-in only works on the real site: hongbutnoty.github.io/ppis-quest");else if(!/popup-closed|cancelled-popup/.test(c))toast("Sign-in failed: "+(c||e.message))}};
+  const p=new CL.fb.A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await presDrop();await lbDrop();
+  try{await CL.fb.A.signInWithPopup(CL.fb.auth,p)}catch(e){const c=e.code||"";if(!/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){presStart();lbPush()}if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))CL.fb.A.signInWithRedirect(CL.fb.auth,p);else if(/unauthorized-domain/.test(c))toast("Sign-in only works on the real site: hongbutnoty.github.io/ppis-quest");else if(!/popup-closed|cancelled-popup/.test(c))toast("Sign-in failed: "+(c||e.message))}};
 const cloudSignOut=async()=>{if(!CL.fb||!CL.user)return;await cloudPush(true);await presDrop();await CL.fb.A.signOut(CL.fb.auth);toast("Signed out. Progress stays saved on this device and in your account.")};
 const fName=()=>CL.user?((CL.user.displayName||CL.user.email||"you").split(" ")[0]):"";
 const drawCloud=()=>{const b=$("#bCloud");if(b){b.textContent=CL.user?(CL.st==="err"?"⚠ Sync error":CL.st==="ok"?"☁ "+fName()+" ✓":"☁ Syncing…"):CL.st==="unavail"?"☁ Offline":"Sign in";b.title=CL.user?"Signed in: progress syncs across your devices":"Sign in with Google to save progress across devices"}
@@ -1384,17 +1384,23 @@ const LB={tab:"xp",rows:null,err:"",tries:0};
 const LBT={xp:{n:"XP",u:"XP"},mas:{n:"Mastered",u:"mastered"},st:{n:"Streak",u:"day streak"},min:{n:"Study time",u:"studied"}};
 const masCount=()=>Object.values(S.m||{}).filter(v=>v>=NEED).length;
 const lbName=()=>((S.name||fName()||"Player").trim().slice(0,16))||"Player";
-const lbEntry=()=>({n:lbName(),xp:Math.max(0,Math.round(S.xp||0)),mas:masCount(),min:Math.floor((S.secs||0)/60),st:S.streak||0,ans:S.answered||0,d:S.day||"",t:Date.now()});
-const lbRef=()=>CL.fb.Dm.ref(CL.fb.db,"board/"+CL.user.uid);
-const lbPush=async()=>{if(!CL.user||!CL.fb)return;try{await CL.fb.Dm.set(lbRef(),S.lbHide?null:lbEntry())}catch(e){try{const{min,...old}=lbEntry();if(!S.lbHide)await CL.fb.Dm.set(lbRef(),old)}catch(e2){}}};
+const lbEntry=()=>({g:!CL.user,n:lbName(),xp:Math.max(0,Math.round(S.xp||0)),mas:masCount(),min:Math.floor((S.secs||0)/60),st:S.streak||0,ans:S.answered||0,d:S.day||"",t:Date.now()});
+const lbRef=()=>CL.fb.Dm.ref(CL.fb.db,"board/"+CL.au.uid);
+const wasSigned=()=>{try{return localStorage.getItem("pq-signed")==="1"}catch(e){return false}};
+const lbCan=()=>CL.au&&CL.fb&&(CL.user||!wasSigned());
+let lbT=null;const lbSoon=()=>{clearTimeout(lbT);lbT=setTimeout(lbPush,3000)};
+const lbDrop=async()=>{if(!CL.au||!CL.fb||CL.user)return;try{await CL.fb.Dm.set(lbRef(),null)}catch(e){}};
+const lbPush=async()=>{if(!lbCan())return;try{await CL.fb.Dm.set(lbRef(),S.lbHide?null:lbEntry())}catch(e){try{const{min,g,...old}=lbEntry();if(!S.lbHide)await CL.fb.Dm.set(lbRef(),old)}catch(e2){}}};
 const liveStreak=r=>{const y=new Date(Date.now()-864e5).toISOString().slice(0,10);return (r.d||"")>=y?(r.st||0):0};
 const showBoard=()=>{leaveRoom();clearT();G=null;SND.play("title");const me=CL.user;
   $("#app").innerHTML=`<div class="wrap"><button class="back" data-a="home">← Back</button><div class="panel" id="lbpanel">
-   <h2>${ic("trophy",26)} Leaderboard</h2><p class="note" style="margin-top:0">Everyone who signs in shares this board. Ranks update as people play.</p>
+   <h2>${ic("trophy",26)} Leaderboard</h2><p class="note" style="margin-top:0">Everyone shares this board: signed-in players and guests. Ranks update as people play.</p>
    <div class="lbtabs">${Object.entries(LBT).map(([k,v])=>`<button class="chip" data-a="lbtab" data-k="${k}" aria-pressed="${LB.tab===k}">${v.n}</button>`).join("")}<button class="chip" data-a="lbload">↻ Refresh</button></div>
    <div class="lbme">${me?(S.lbHide?`<span>You're hidden from the board.</span><button class="skipbtn" data-a="lbshow">Show me</button>`
      :`<label for="lbname">Your board name</label><input type="text" id="lbname" maxlength="16" value="${esc(lbName())}"><button class="skipbtn" data-a="lbsave">Save name</button><button class="skipbtn" data-a="lbhide">Hide me</button>`)
-     :CL.st==="unavail"?`<span>Leaderboard needs an internet connection.</span>`:`<span>Sign in to put your name on the board. Only your board name and scores are shown, never your email.</span><button class="skipbtn" data-a="cloudin">Sign in with Google</button>`}</div>
+     :CL.st==="unavail"?`<span>Leaderboard needs an internet connection.</span>`:wasSigned()?`<span>You're signed out. Sign in to update your board entry.</span><button class="skipbtn" data-a="cloudin">Sign in with Google</button>`
+     :S.lbHide?`<span>You're hidden from the board.</span><button class="skipbtn" data-a="lbshow">Show me</button>`
+     :`<label for="lbname">Your board name</label><input type="text" id="lbname" maxlength="16" value="${esc(lbName())}"><button class="skipbtn" data-a="lbsave">Save name</button><button class="skipbtn" data-a="lbhide">Hide me</button><span class="note" style="flex-basis:100%;margin:0">You're on the board as a <b>guest</b> (this device only). <button class="hnav" data-a="cloudin" style="margin:0">Sign in</button> to keep your scores on every device.</span>`}</div>
    <ol class="lblist" id="lblist"><li class="lbmsg">Loading…</li></ol>
    <p class="note">You: <b>${fmtT(S.secs)}</b> studied · <b>${S.xp||0} XP</b> · <b>${masCount()}</b> questions mastered · <b>${S.streak||0}</b>-day streak · ${S.answered||0} answered</p></div></div>`;
   lbLoad()};
@@ -1405,9 +1411,9 @@ const lbLoad=async()=>{const box=$("#lblist");if(!box)return;
   try{const snap=await Dm.get(Dm.query(Dm.ref(db,"board"),Dm.orderByChild(k),Dm.limitToLast(100)));const rows=[];snap.forEach(c=>{const v=c.val();if(v&&v.n)rows.push({uid:c.key,...v})});
     const val=r=>k==="st"?liveStreak(r):(r[k]||0);rows.sort((a,b)=>val(b)-val(a)||(b.xp||0)-(a.xp||0));
     const top=rows.filter(r=>val(r)>0).slice(0,50);if(!$("#lblist"))return;
-    const uid=CL.user&&CL.user.uid;const medal=["🥇","🥈","🥉"];
-    $("#lblist").innerHTML=top.length?top.map((r,i)=>`<li class="${r.uid===uid?"me":""}"><span class="lbrank">${medal[i]||i+1}</span><span class="lbn">${esc(r.n)}${r.uid===uid?" (you)":""}<small>${r.xp||0} XP · ${r.mas||0} mastered · ${fmtT((r.min||0)*60)} studied</small></span><span class="lbv">${k==="min"?fmtT(val(r)*60):val(r)}<small>${LBT[k].u}</small></span></li>`).join("")
-      +(uid&&!S.lbHide&&!top.some(r=>r.uid===uid)?`<li class="lbmsg">You're not in the top ${top.length} for ${LBT[k].n} yet. Keep going!</li>`:"")
+    const uid=CL.au&&CL.au.uid;const medal=["🥇","🥈","🥉"];
+    $("#lblist").innerHTML=top.length?top.map((r,i)=>`<li class="${r.uid===uid?"me":""}"><span class="lbrank">${medal[i]||i+1}</span><span class="lbn">${esc(r.n)}${r.uid===uid?" (you)":""}${r.g?' <span class="gtag">guest</span>':""}<small>${r.xp||0} XP · ${r.mas||0} mastered · ${fmtT((r.min||0)*60)} studied</small></span><span class="lbv">${k==="min"?fmtT(val(r)*60):val(r)}<small>${LBT[k].u}</small></span></li>`).join("")
+      +(uid&&lbCan()&&!S.lbHide&&!top.some(r=>r.uid===uid)?`<li class="lbmsg">You're not in the top ${top.length} for ${LBT[k].n} yet. Keep going!</li>`:"")
       :`<li class="lbmsg">No one on the board yet. Sign in and answer a question to be first!</li>`}
   catch(e){if($("#lblist"))$("#lblist").innerHTML=`<li class="lbmsg">Couldn't load the leaderboard (${esc(e.code||e.message||"error")}).</li>`}};
 

@@ -75,7 +75,7 @@ Tap **Mistake bank** on the home screen. Every question you get wrong, in **any*
 
 Tap **Leaderboard** on the home screen. Everyone who plays on the live site shares one board, with tabs for **XP**, **Mastered** (questions mastered) and **Streak** (current daily streak; a streak you've let lapse doesn't count). Top 50 shown, top three get medals, and your own row is highlighted.
 
-- Anyone can view the board. To appear on it, sign in with Google; your entry updates a couple of seconds after each answer.
+- Anyone can view the board, and **guests appear on it too** (marked *guest*, scores from that device only). Signed-in players' scores follow them across devices. When a guest signs in, their guest entry is replaced by their account entry, so nobody is listed twice.
 - Set a **board name** on the leaderboard screen (up to 16 characters). Only that name and your scores are shown, never your email or Google name.
 - **Hide me** removes you from the board without affecting your saved progress. **Show me** puts you back.
 - Each player can only change their own entry (Firebase rules). Scores come from the player's own browser, so a determined cheater could fake theirs; it's a friendly board, not an exam record.
